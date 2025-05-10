@@ -1,2 +1,4 @@
 /request_model/model.pkl
 /location_model/model.pkl
+/location_model/location_model.pkl
+/employee_model/employee_model.pkl
