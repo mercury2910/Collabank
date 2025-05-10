@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net5.0</TargetFramework>
+    <AssetTargetFallback>$(AssetTargetFallback);portable-net45+win8+wp8+wpa81;</AssetTargetFallback>
+    <RootNamespace>GSOFTcore.gAMSPro</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="GraphQL" Version="2.4.0" />
+    <PackageReference Include="GraphQL.Server.Transports.AspNetCore" Version="3.4.0" />
+    <PackageReference Include="GraphQL.Server.Ui.Playground" Version="3.4.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\GSOFTcore.gAMSPro.Application.Shared\GSOFTcore.gAMSPro.Application.Shared.csproj" />
+    <ProjectReference Include="..\GSOFTcore.gAMSPro.Core\GSOFTcore.gAMSPro.Core.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,6 @@
+<!-- <div (window:resize)="onResize($event)" id="container" style="height: 350px;width:100%; display: flex; justify-content: center;" class="div">dashboard 06</div> -->
+<div style="display: flex; justify-content: center; cursor: pointer; height: 100%;  padding: 10px; background-color: white; border-radius: 10px;">
+    <canvas baseChart [datasets]="barChartData" [labels]="barChartLabels" [options]="barChartOptions"
+       [legend]="barChartLegend" [chartType]="barChartType"
+       [colors]="chartColors" ></canvas>
+  </div>

@@ -1,0 +1,280 @@
+<div [@routerTransition]>
+    <appToolbar #appToolbar></appToolbar>
+    <div class="m-subheader">
+        <div class="row align-items-center">
+            <div class="mr-auto col-auto">
+                <!-- Begin Title -->
+                <a
+                    [routerLink]="rootPage()"
+                    class="m-subheader__title m-subheader__title--separator link-to-list-page home-page"
+                >
+                    <span>{{ l("HomePage") }}</span>
+                </a>
+                <h3
+                    (click)="goBack()"
+                    class="m-subheader__title m-subheader__title--separator link-to-list-page"
+                >
+                    <span>{{ l("ActionCategory") }}</span>
+                </h3>
+                <span [ngSwitch]="editPageState" class="m-section__sub">
+                    <span *ngSwitchCase="EditPageState.add">{{
+                        l("Toolbar_Create")
+                    }}</span>
+                    <span *ngSwitchCase="EditPageState.edit">{{
+                        l("Toolbar_Update")
+                    }}</span>
+                    <span *ngSwitchCase="EditPageState.viewDetail">{{
+                        l("Toolbar_ViewDetail")
+                    }}</span>
+                </span>
+                <!-- End Title -->
+            </div>
+            <div class="col text-right mt-3 mt-md-0"></div>
+        </div>
+    </div>
+
+    <div id="content" class="m-content">
+        <div class="m-portlet m-portlet--mobile">
+            <div class="m-portlet__body">
+                <!-- Begin Form -->
+                <form
+                    #editForm="ngForm"
+                    id="editForm"
+                    novalidate
+                    (ngSubmit)="saveInput()"
+                    autocomplete="off"
+                >
+                    <div class="modal-body row">
+                        <div class="col-md-12 align-right">
+                            <div class="form-group">
+                                <auth-status-input-page
+                                    [authStatus]="inputModel.authStatus"
+                                ></auth-status-input-page>
+                            </div>
+                        </div>
+                        <!-- Mã hành động -->
+                        <div class="col-md-5">
+                            <div class="form-group required">
+                                <label>{{ l("ActionCode") }}</label>
+                                <input
+                                    required
+                                    class="form-control"
+                                    [disabled]="disableInput"
+                                    type="text"
+                                    #actionCode="ngModel"
+                                    name="actionCode"
+                                    [(ngModel)]="inputModel.actionCode"
+                                    maxlength="200"
+                                    placeholder="{{ l('EnterActionCode') }}"
+                                />
+                            </div>
+                        </div>
+                        <div class="col-md-12"></div>
+                        <!-- Hành động -->
+                        <div class="col-md-5" style="padding-top: 5px">
+                            <div class="form-group required">
+                                <label>{{ l("Action") }}</label>
+                                <input
+                                    required
+                                    class="form-control"
+                                    [disabled]="disableInput"
+                                    type="text"
+                                    #actionName="ngModel"
+                                    name="actionName"
+                                    [(ngModel)]="inputModel.actionName"
+                                    maxlength="200"
+                                    placeholder="{{ l('EnterAction') }}"
+                                />
+                            </div>
+                        </div>
+
+                        <div class="col-md-12"></div>
+                        <!-- Yêu cầu lý do -->
+                        <div class="col-md-5" style="padding-top: 5px">
+                            <div class="form-group outter-vertical-center">
+                                <div class="form-group inner-vertical-center">
+                                    <label
+                                        class="m-checkbox"
+                                        for="requiredReason"
+                                        >{{ l("RequiredReason") }}
+                                        <input
+                                            type="checkbox"
+                                            id="requiredReason"
+                                            #requiredReason
+                                            name="requiredReason"
+                                            [disabled]="disableInput"
+                                            [checked]="
+                                                inputModel.requiredReason ==
+                                                true
+                                            "
+                                            (change)="
+                                                inputModel.requiredReason =
+                                                    requiredReason.checked
+                                                        ? true
+                                                        : false
+                                            "
+                                        />
+                                        <span></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12"></div>
+                        <div class="col-md-5" style="padding-top: 5px">
+                            <div class="form-group required">
+                                <label>{{ l("ResultAction") }}</label>
+                                <select2-custom
+                                    [disabled]="disableInput"
+                                    name="result"
+                                    #result="ngModel"
+                                    [(ngModel)]="inputModel.result"
+                                    [(list)]="resultItems"
+                                    [emptyText]="l('SelectAll')"
+                                    [valueMember]="'id'"
+                                    [displayMember]="'resultName'"
+                                ></select2-custom>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12"></div>
+                        <!-- Hoạt động -->
+                        <div class="col-md-5" style="padding-top: 5px">
+                            <div class="form-group outter-vertical-center">
+                                <div class="form-group inner-vertical-center">
+                                    <label class="m-checkbox" for="recordStatus"
+                                        >{{ l("IsActive") }}
+                                        <input
+                                            type="checkbox"
+                                            id="recordStatus"
+                                            #recordStatus
+                                            name="recordStatus"
+                                            [disabled]="disableInput"
+                                            [checked]="
+                                                inputModel.recordStatus == '1'
+                                            "
+                                            (change)="
+                                                inputModel.recordStatus =
+                                                    recordStatus.checked
+                                                        ? '1'
+                                                        : '0'
+                                            "
+                                        />
+                                        <span></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12"></div>
+                        <!-- Ghi chú -->
+                        <div class="col-md-5" style="padding-top: 5px">
+                            <div class="form-group">
+                                <label>{{ l("Note") }}</label>
+                                <textarea
+                                    class="form-control"
+                                    [disabled]="disableInput"
+                                    type="text"
+                                    #notes="ngModel"
+                                    name="notes"
+                                    [(ngModel)]="inputModel.notes"
+                                    placeholder="{{ l('EnterContent') }}"
+                                ></textarea>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12" style="padding-top: 10px">
+                            <div class="row">
+                                <div class="col-md-4" style="margin-top: 10px">
+                                    <h3>{{ l("ListActionRole") }}</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                <!-- Begin Form -->
+                <div class="row align-items-center">
+                    <div
+                        class="primeng-datatable-container {{
+                            dataTable.isLoading
+                        }}"
+                    >
+                        <div class="spinner-border m-5" role="status">
+                            <span class="sr-only">Loading...</span>
+                        </div>
+                        <core-table
+                            #coreTable
+                            class="custom-table ui-table"
+                            (reloadPage)="search()"
+                        >
+                            <thead>
+                                <tr>
+                                    <!-- Begin Table Column -->
+                                    <!-- STT -->
+                                    <th class="center">
+                                        <span style="width: 40px">{{
+                                            l("No")
+                                        }}</span>
+                                    </th>
+                                    <!-- Quyền -->
+                                    <th
+                                        style="width: 42.5%"
+                                        sortField="roleName"
+                                    >
+                                        <span style="width: 250px">{{
+                                            l("Permission")
+                                        }}</span>
+                                    </th>
+                                    <!-- Mô tả -->
+                                    <th
+                                        style="width: 42.5%"
+                                        sortField="description"
+                                    >
+                                        <span style="width: 300px">{{
+                                            l("Description")
+                                        }}</span>
+                                    </th>
+                                    <!-- End Table Column -->
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    *ngFor="let record of dataTable.records"
+                                    class="selectable"
+                                    (dblclick)="onDblclick(record)"
+                                    (click)="selectRow($event, record)"
+                                >
+                                    <!-- Begin Table Value -->
+                                    <!-- STT -->
+                                    <td class="center">
+                                        <span class="mo-header"></span
+                                        >{{
+                                            filterInputSearch.skipCount +
+                                                dataTable.records.indexOf(
+                                                    record
+                                                ) +
+                                                1
+                                        }}
+                                    </td>
+                                    <!-- Quyền -->
+                                    <td>
+                                        <span class="mo-header"></span
+                                        >{{ record.roleName }}
+                                    </td>
+                                    <!-- Mô tả -->
+                                    <td>
+                                        <span class="mo-header"></span
+                                        >{{ record.description }}
+                                    </td>
+                                    <!-- End Table Value -->
+                                </tr>
+                            </tbody>
+                        </core-table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- <branch-modal #branchModal [multiple]="false" (onSelect)="onSelectBranch($event)"></branch-modal> -->
+<!-- <branch-modal #branchModal [multiple]="false"></branch-modal> -->

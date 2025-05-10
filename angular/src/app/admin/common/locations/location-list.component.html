@@ -1,0 +1,276 @@
+<div [@routerTransition]>
+    <appToolbar #appToolbar></appToolbar>
+    <div id="page-list-area">
+        <div class="m-subheader">
+            <div class="row align-items-center">
+                <div class="mr-auto col-auto">
+                    <a
+                        [routerLink]="rootPage()"
+                        class="m-subheader__title m-subheader__title--separator link-to-list-page home-page"
+                    >
+                        <span>{{ l("HomePage") }}</span>
+                    </a>
+                    <h3
+                        class="m-subheader__title m-subheader__title--separator"
+                    >
+                        <!-- Begin Title -->
+                        <span>{{ l("LocationCategory") }}</span>
+                        <!-- End Title -->
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div id="content" class="m-content">
+            <div class="m-portlet m-portlet--mobile">
+                <div class="m-portlet__body">
+                    <form
+                        class="horizontal-form filter-form"
+                        autocomplete="off"
+                    >
+                        <div class="m-form m-form--label-align-right">
+                            <div
+                                class="row align-items-center m--margin-bottom-30"
+                            >
+                                <!-- Begin Filter -->
+                                <!-- Mã địa điểm -->
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label>{{ l("LocationCode") }}</label>
+                                        <input
+                                            [(ngModel)]="
+                                                filterInput.locationCode
+                                            "
+                                            name="locationCode"
+                                            autoFocus
+                                            class="form-control m-input"
+                                            type="text"
+                                            placeholder="{{
+                                                l('EnterLocationCode')
+                                            }}"
+                                        />
+                                    </div>
+                                </div>
+                                <!-- Tên địa điểm -->
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label>{{ l("LocationName") }}</label>
+                                        <input
+                                            [(ngModel)]="
+                                                filterInput.locationName
+                                            "
+                                            name="locationName"
+                                            class="form-control m-input"
+                                            type="text"
+                                            placeholder="{{
+                                                l('EnterLocationName')
+                                            }}"
+                                        />
+                                    </div>
+                                </div>
+                                <!-- Tên địa chỉ-->
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label>{{ l("Address") }}</label>
+                                        <input
+                                            [(ngModel)]="filterInput.address"
+                                            name="address"
+                                            class="form-control m-input"
+                                            type="text"
+                                            placeholder="{{
+                                                l('EnterAddress')
+                                            }}"
+                                        />
+                                    </div>
+                                </div>
+
+                                <!-- Trạng thái hoạt động -->
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label>{{ l("RecordStatus") }}</label>
+                                        <all-code-select
+                                            name="RECORD_STATUS"
+                                            [(ngModel)]="
+                                                filterInput.recordStatus
+                                            "
+                                            [emptyText]="l('SelectAll')"
+                                            [cdName]="'RECORD_STATUS'"
+                                        >
+                                        </all-code-select>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-12"></div>
+
+                                <!-- Trạng thái duyệt -->
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label>{{ l("AuthStatus") }}</label>
+                                        <all-code-select
+                                            name="autH_STATUS"
+                                            [(ngModel)]="filterInput.authStatus"
+                                            [emptyText]="l('SelectAll')"
+                                            [cdName]="'AUTH_STATUS'"
+                                        >
+                                        </all-code-select>
+                                    </div>
+                                </div>
+                                <!-- End Filter -->
+                                <div style="display: none" class="col-md-12">
+                                    <div class="form-group">
+                                        <button
+                                            *ngIf="
+                                                appToolbar.buttonSearchEnable
+                                            "
+                                            class="btn btn-primary btn-search"
+                                            (click)="onSearch()"
+                                        >
+                                            {{ l("Search") }}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                    <div class="row align-items-center">
+                        <div
+                            class="primeng-datatable-container {{
+                                dataTable.isLoading
+                            }}"
+                        >
+                            <div class="spinner-border m-5" role="status">
+                                <span class="sr-only">Loading...</span>
+                            </div>
+                            <core-table
+                                #coreTable
+                                class="custom-table ui-table"
+                                (reloadPage)="search()"
+                            >
+                                <thead>
+                                    <tr>
+                                        <!-- Begin Table Column -->
+                                        <!-- STT -->
+                                        <th class="center">
+                                            <span style="width: 40px">{{
+                                                l("No")
+                                            }}</span>
+                                        </th>
+                                        <!-- Mã địa điểm -->
+                                        <th
+                                            style="width: 20%"
+                                            sortField="locationCode"
+                                        >
+                                            <span style="width: 150px">{{
+                                                l("LocationCode")
+                                            }}</span>
+                                        </th>
+                                        <!-- Tên địa điểm -->
+                                        <th
+                                            style="width: 20%"
+                                            sortField="locationName"
+                                        >
+                                            <span style="width: 250px">{{
+                                                l("LocationName")
+                                            }}</span>
+                                        </th>
+                                        <!-- Địa chỉ -->
+                                        <th
+                                            style="width: 20%"
+                                            sortField="address"
+                                        >
+                                            <span style="width: 250px">{{
+                                                l("Address")
+                                            }}</span>
+                                        </th>
+                                        <!-- Ghi chú -->
+                                        <th
+                                            style="width: 20%"
+                                            sortField="coordinates"
+                                        >
+                                            <span style="width: 250px">{{
+                                                l("Coordinates")
+                                            }}</span>
+                                        </th>
+                                        <!-- Hoạt động -->
+                                        <th sortField="RECORD_STATUS">
+                                            <span style="width: 150px">{{
+                                                l("IsActive")
+                                            }}</span>
+                                        </th>
+                                        <!-- Trạng thái duyệt -->
+                                        <th sortField="AUTH_STATUS">
+                                            <span style="width: 150px">{{
+                                                l("AuthStatus")
+                                            }}</span>
+                                        </th>
+                                        <!-- End Table Column -->
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr
+                                        *ngFor="let record of dataTable.records"
+                                        class="selectable"
+                                        (dblclick)="onDblclick(record)"
+                                        (click)="selectRow($event, record)"
+                                    >
+                                        <!-- Begin Table Value -->
+                                        <!-- STT -->
+                                        <td class="center">
+                                            <span class="mo-header"></span
+                                            >{{
+                                                filterInputSearch.skipCount +
+                                                    dataTable.records.indexOf(
+                                                        record
+                                                    ) +
+                                                    1
+                                            }}
+                                        </td>
+                                        <!-- Mã địa điểm -->
+                                        <td>
+                                            <span class="mo-header"></span
+                                            >{{ record.locationCode }}
+                                        </td>
+                                        <!-- Tên địa điểm -->
+                                        <td>
+                                            <span class="mo-header"></span
+                                            >{{ record.locationName }}
+                                        </td>
+                                        <!-- Địa chỉ -->
+                                        <td>
+                                            <span class="mo-header"></span
+                                            >{{ record.address }}
+                                        </td>
+                                        <!-- Ghi chú -->
+                                        <td>
+                                            <span class="mo-header"></span
+                                            >{{ record.coordinates }}
+                                        </td>
+                                        <!-- Hoạt động -->
+                                        <td class="center">
+                                            <span class="mo-header"></span
+                                            >{{
+                                                record.recordStatus == 1
+                                                    ? l("IsActive")
+                                                    : l("NotActive")
+                                            }}
+                                        </td>
+                                        <!-- Trạng thái duyệt -->
+                                        <td class="center">
+                                            <span class="mo-header"></span
+                                            >{{
+                                                record.authStatus == "A"
+                                                    ? l("Approved")
+                                                    : l("NotApproved")
+                                            }}
+                                        </td>
+                                        <!-- End Table Value -->
+                                    </tr>
+                                </tbody>
+                            </core-table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,10 @@
+{
+  "CompanyName": "GSOFTcore",
+  "ProjectName": "gAMSPro",
+  "ProjectType": "Angular",
+  "ProjectVersion": "v6.8.0",
+  "ApplicationAreaName": "App",
+  "AngularSrcPath": "\\..\\..\\angular\\src\\",
+  "CoreSrcPath": "\\..\\src\\",
+  "LicenseCode": "00cOJhTh7fGFeuFss56qHSWw==6bc2fcdad8945f5a6d53b7f98d647dca"
+}

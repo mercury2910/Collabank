@@ -1,0 +1,238 @@
+<div [@routerTransition]>
+    <appToolbar #appToolbar></appToolbar>
+    <div id="page-list-area">
+        <div class="m-subheader">
+            <div class="row align-items-center">
+                <div class="mr-auto col-auto">
+                    <a
+                        [routerLink]="rootPage()"
+                        class="m-subheader__title m-subheader__title--separator link-to-list-page home-page"
+                    >
+                        <span>{{ l("HomePage") }}</span>
+                    </a>
+                    <h3
+                        class="m-subheader__title m-subheader__title--separator"
+                    >
+                        <!-- Begin Title -->
+                        <span>{{ l("ClusterCategory") }}</span>
+                        <!-- End Title -->
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div id="content" class="m-content">
+            <div class="m-portlet m-portlet--mobile">
+                <div class="m-portlet__body">
+                    <form
+                        class="horizontal-form filter-form"
+                        autocomplete="off"
+                    >
+                        <div class="m-form m-form--label-align-right">
+                            <div
+                                class="row align-items-center m--margin-bottom-30"
+                            >
+                                <!-- Begin Filter -->
+                                <!-- Mã cụm -->
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label>{{ l("ClusterCode") }}</label>
+                                        <input
+                                            [(ngModel)]="
+                                                filterInput.clusterCode
+                                            "
+                                            name="clusterCode"
+                                            autoFocus
+                                            class="form-control m-input"
+                                            type="text"
+                                            placeholder="{{
+                                                l('EnterClusterCode')
+                                            }}"
+                                        />
+                                    </div>
+                                </div>
+                                <!-- Tên cụm -->
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label>{{ l("ClusterName") }}</label>
+                                        <input
+                                            [(ngModel)]="
+                                                filterInput.clusterName
+                                            "
+                                            name="clusterName"
+                                            class="form-control m-input"
+                                            type="text"
+                                            placeholder="{{
+                                                l('EnterClusterName')
+                                            }}"
+                                        />
+                                    </div>
+                                </div>
+
+                                <!-- Trạng thái hoạt động -->
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label>{{ l("RecordStatus") }}</label>
+                                        <all-code-select
+                                            name="recordStatus"
+                                            [(ngModel)]="
+                                                filterInput.recordStatus
+                                            "
+                                            [emptyText]="l('SelectAll')"
+                                            [cdName]="'RECORD_STATUS'"
+                                        >
+                                        </all-code-select>
+                                    </div>
+                                </div>
+
+                                <!-- Trạng thái duyệt -->
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label>{{ l("AuthStatus") }}</label>
+                                        <all-code-select
+                                            name="authStatus"
+                                            [(ngModel)]="filterInput.authStatus"
+                                            [emptyText]="l('SelectAll')"
+                                            [cdName]="'AUTH_STATUS'"
+                                        >
+                                        </all-code-select>
+                                    </div>
+                                </div>
+
+                                <!-- End Filter -->
+                                <div style="display: none" class="col-md-12">
+                                    <div class="form-group">
+                                        <button
+                                            *ngIf="
+                                                appToolbar.buttonSearchEnable
+                                            "
+                                            class="btn btn-primary btn-search"
+                                            (click)="onSearch()"
+                                        >
+                                            {{ l("Search") }}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                    <div class="row align-items-center">
+                        <div
+                            class="primeng-datatable-container {{
+                                dataTable.isLoading
+                            }}"
+                        >
+                            <div class="spinner-border m-5" role="status">
+                                <span class="sr-only">Loading...</span>
+                            </div>
+                            <core-table
+                                #coreTable
+                                class="custom-table ui-table"
+                                (reloadPage)="search()"
+                            >
+                                <thead>
+                                    <tr>
+                                        <!-- Begin Table Column -->
+                                        <!-- STT -->
+                                        <th class="center">
+                                            <span style="width: 40px">{{
+                                                l("No")
+                                            }}</span>
+                                        </th>
+                                        <!-- Mã cụm -->
+                                        <th
+                                            style="width: 20%"
+                                            sortField="clusterCode"
+                                        >
+                                            <span style="width: 130px">{{
+                                                l("ClusterCode")
+                                            }}</span>
+                                        </th>
+                                        <!-- Tên cụm -->
+                                        <th
+                                            style="width: 20%"
+                                            sortField="clusterName"
+                                        >
+                                            <span style="width: 250px">{{
+                                                l("ClusterName")
+                                            }}</span>
+                                        </th>
+                                        <!-- Hoạt động -->
+                                        <th
+                                            style="width: 20%"
+                                            sortField="recordStatus"
+                                        >
+                                            <span style="width: 90px">{{
+                                                l("IsActive")
+                                            }}</span>
+                                        </th>
+                                        <!-- Trạng thái duyệt -->
+                                        <th
+                                            style="width: 20%"
+                                            sortField="authStatus"
+                                        >
+                                            <span style="width: 130px">{{
+                                                l("AuthStatus")
+                                            }}</span>
+                                        </th>
+                                        <!-- End Table Column -->
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr
+                                        *ngFor="let record of dataTable.records"
+                                        class="selectable"
+                                        (dblclick)="onDblclick(record)"
+                                        (click)="selectRow($event, record)"
+                                    >
+                                        <!-- Begin Table Value -->
+                                        <!-- STT -->
+                                        <td class="center">
+                                            <span class="mo-header"></span
+                                            >{{
+                                                filterInputSearch.skipCount +
+                                                    dataTable.records.indexOf(
+                                                        record
+                                                    ) +
+                                                    1
+                                            }}
+                                        </td>
+                                        <!-- Mã cụm -->
+                                        <td>
+                                            <span class="mo-header"></span
+                                            >{{ record.clusterCode }}
+                                        </td>
+                                        <!-- Tên cụm -->
+                                        <td>
+                                            <span class="mo-header"></span
+                                            >{{ record.clusterName }}
+                                        </td>
+                                        <!-- Hoạt động -->
+                                        <td class="center">
+                                            <span class="mo-header"></span
+                                            >{{
+                                                record.recordStatus == 1
+                                                    ? "Hoạt động"
+                                                    : "Không hoạt động"
+                                            }}
+                                        </td>
+                                        <!-- Trạng thái duyệt -->
+                                        <td class="center">
+                                            <span class="mo-header"></span
+                                            >{{
+                                                record.authStatus == "A"
+                                                    ? "Đã duyệt"
+                                                    : "Chưa duyệt"
+                                            }}
+                                        </td>
+                                        <!-- End Table Value -->
+                                    </tr>
+                                </tbody>
+                            </core-table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,70 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\..\..\common.props"></Import>
+  <PropertyGroup>
+    <TargetFramework>net5.0</TargetFramework>
+    <AssetTargetFallback>$(AssetTargetFallback);portable-net45+win8+wp8+wpa81;</AssetTargetFallback>
+    <AssemblyName>collateral.gAMSPro.Application</AssemblyName>
+    <PackageId>collateral.gAMSPro.Application</PackageId>
+    <GenerateAssemblyTitleAttribute>false</GenerateAssemblyTitleAttribute>
+    <GenerateAssemblyDescriptionAttribute>false</GenerateAssemblyDescriptionAttribute>
+    <GenerateAssemblyConfigurationAttribute>false</GenerateAssemblyConfigurationAttribute>
+    <GenerateAssemblyCompanyAttribute>false</GenerateAssemblyCompanyAttribute>
+    <GenerateAssemblyProductAttribute>false</GenerateAssemblyProductAttribute>
+    <UserSecretsId>Core-gAMSPro-894FDFC1-6482-4A56-926A-3C46C9FE0329</UserSecretsId>
+    <RootNamespace>collateral.gAMSPro</RootNamespace>
+    <LangVersion>9.0</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Impls\Asposes\**" />
+    <Compile Remove="Impls\RoxyFilemans\**" />
+    <Compile Remove="Intfs\ActionRole\**" />
+    <Compile Remove="Intfs\Action\**" />
+    <EmbeddedResource Remove="Impls\Asposes\**" />
+    <EmbeddedResource Remove="Impls\RoxyFilemans\**" />
+    <EmbeddedResource Remove="Intfs\ActionRole\**" />
+    <EmbeddedResource Remove="Intfs\Action\**" />
+    <None Remove="Impls\Asposes\**" />
+    <None Remove="Impls\RoxyFilemans\**" />
+    <None Remove="Intfs\ActionRole\**" />
+    <None Remove="Intfs\Action\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="AWSSDK.S3" Version="3.7.8.23" />
+    <PackageReference Include="Castle.Windsor.MsDependencyInjection" Version="3.3.1" />
+    <PackageReference Include="CloudinaryDotNet" Version="1.26.2" />
+    <PackageReference Include="EPPlus" Version="4.5.3.1" />
+    <PackageReference Include="foolproof" Version="0.9.4518" />
+    <PackageReference Include="Geolocation" Version="1.2.1" />
+    <PackageReference Include="Hangfire.Dashboard.Basic.Authentication" Version="5.0.0" />
+    <PackageReference Include="Microsoft.Build.Utilities.Core" Version="17.9.5" />
+    <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="8.0.3" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="8.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="2.2.2" />
+	<PackageReference Include="EntityFrameworkCore.Exceptions.SqlServer" Version="3.1.4" />
+    <PackageReference Include="OneSignalApi" Version="2.0.2" />
+    <PackageReference Include="RulesEngine" Version="5.0.3" />
+    <PackageReference Include="Serilog.AspNetCore" Version="8.0.0" />
+	<PackageReference Include="Serilog.Sinks.Seq" Version="7.0.0" />
+	<PackageReference Include="Serilog.Sinks.Console" Version="5.0.1" />
+    <PackageReference Include="StackExchange.Redis" Version="2.7.33" />
+    <PackageReference Include="System.Data.DataSetExtensions" Version="4.5.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="2.2.2">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Abp.Dapper" Version="4.6.0" />
+    <PackageReference Include="Abp.AspNetZeroCore.Web" Version="1.2.2" />
+	  <PackageReference Include="Abp.HangFire.AspNetCore" Version="6.5.0" />
+    <PackageReference Include="Dapper" Version="2.1.35" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\common\Common.gAMSPro.Application\Common.gAMSPro.Application.csproj" />
+    <ProjectReference Include="..\..\core\Core.gAMSPro.Application\Core.gAMSPro.Application.csproj" />
+    <ProjectReference Include="..\..\GSOFTcore.gAMSPro.Application.Shared\GSOFTcore.gAMSPro.Application.Shared.csproj" />
+    <ProjectReference Include="..\..\GSOFTcore.gAMSPro.Core\GSOFTcore.gAMSPro.Core.csproj" />
+  </ItemGroup>
+</Project>

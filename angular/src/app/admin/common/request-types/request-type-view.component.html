@@ -1,0 +1,260 @@
+<div [@routerTransition]>
+    <appToolbar #appToolbar></appToolbar>
+    <div class="m-subheader">
+        <div class="row align-items-center">
+            <div class="mr-auto col-auto">
+                <!-- Begin Title -->
+                <a
+                    [routerLink]="rootPage()"
+                    class="m-subheader__title m-subheader__title--separator link-to-list-page home-page"
+                >
+                    <span>{{ l("HomePage") }}</span>
+                </a>
+                <h3
+                    (click)="goBack()"
+                    class="m-subheader__title m-subheader__title--separator link-to-list-page"
+                >
+                    <span>{{ l("RequestTypeCategory") }}</span>
+                </h3>
+                <span [ngSwitch]="editPageState" class="m-section__sub">
+                    <span *ngSwitchCase="EditPageState.add">{{
+                        l("Toolbar_Create")
+                    }}</span>
+                    <span *ngSwitchCase="EditPageState.edit">{{
+                        l("Toolbar_Update")
+                    }}</span>
+                    <span *ngSwitchCase="EditPageState.viewDetail">{{
+                        l("Toolbar_ViewDetail")
+                    }}</span>
+                </span>
+                <!-- End Title -->
+            </div>
+            <div class="col text-right mt-3 mt-md-0"></div>
+        </div>
+    </div>
+
+    <div id="content" class="m-content">
+        <div class="m-portlet m-portlet--mobile">
+            <div class="m-portlet__body">
+                <!-- Begin Form -->
+                <form
+                    #editForm="ngForm"
+                    id="editForm"
+                    novalidate
+                    (ngSubmit)="saveInput()"
+                    autocomplete="off"
+                >
+                    <div class="modal-body row">
+                        <div class="col-md-12 align-right">
+                            <div class="form-group">
+                                <auth-status-input-page
+                                    [authStatus]="inputModel.authStatus"
+                                ></auth-status-input-page>
+                            </div>
+                        </div>
+                        <!-- Mã loại yêu cầu -->
+                        <div class="col-md-4">
+                            <div class="form-group required">
+                                <label>{{ l("RequestTypeCode") }}</label>
+                                <input
+                                    required
+                                    class="form-control"
+                                    [disabled]="disableInput"
+                                    type="text"
+                                    #reqTypeCode="ngModel"
+                                    name="reqTypeCode"
+                                    [(ngModel)]="inputModel.reqTypeCode"
+                                    maxlength="200"
+                                    placeholder="{{
+                                        l('EnterRequestTypeCode')
+                                    }}"
+                                />
+                            </div>
+                        </div>
+                        <div class="col-md-12"></div>
+                        <!-- Tên loại yêu cầu -->
+                        <div class="col-md-4">
+                            <div class="form-group required">
+                                <label>{{ l("RequestTypeName") }}</label>
+                                <input
+                                    required
+                                    class="form-control"
+                                    [disabled]="disableInput"
+                                    type="text"
+                                    #reqTypeName="ngModel"
+                                    name="reqTypeName"
+                                    [(ngModel)]="inputModel.reqTypeName"
+                                    maxlength="200"
+                                    placeholder="{{
+                                        l('EnterRequestTypeName')
+                                    }}"
+                                />
+                            </div>
+                        </div>
+
+                        <div class="col-md-12"></div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>{{ l("ResultType") }}</label>
+                                <select2-custom
+                                    [disabled]="disableInput"
+                                    name="inputModel.resultType"
+                                    #resultType="ngModel"
+                                    [(ngModel)]="inputModel.resultType"
+                                    [(list)]="resultTypeItems"
+                                    [emptyText]="''"
+                                    [valueMember]="'id'"
+                                    [displayMember]="'resultTypeName'"
+                                >
+                                </select2-custom>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12"></div>
+                        <!-- Hoạt động -->
+                        <div class="col-md-4">
+                            <div class="form-group outter-vertical-center">
+                                <div class="form-group inner-vertical-center">
+                                    <label class="m-checkbox" for="recordStatus"
+                                        >{{ l("IsActive") }}
+                                        <input
+                                            type="checkbox"
+                                            id="recordStatus"
+                                            #recordStatus
+                                            name="recordStatus"
+                                            [disabled]="disableInput"
+                                            [checked]="
+                                                inputModel.recordStatus == '1'
+                                            "
+                                            (change)="
+                                                inputModel.recordStatus =
+                                                    recordStatus.checked
+                                                        ? '1'
+                                                        : '0'
+                                            "
+                                        />
+                                        <span></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12"></div>
+                        <!-- Ghi chú -->
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>{{ l("Note") }}</label>
+                                <textarea
+                                    class="form-control"
+                                    [disabled]="disableInput"
+                                    type="text"
+                                    #notes="ngModel"
+                                    name="notes"
+                                    [(ngModel)]="inputModel.notes"
+                                    placeholder="{{ l('EnterContent') }}"
+                                ></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                <!-- End Form -->
+
+                <h3 style="margin-left: -15px">{{ l("ProcessStep") }}</h3>
+
+                <div class="col-md-12"></div>
+                <div class="row align-items-center">
+                    <div
+                        class="primeng-datatable-container {{
+                            dataTable.isLoading
+                        }}"
+                    >
+                        <div class="spinner-border m-5" role="status">
+                            <span class="sr-only">Loading...</span>
+                        </div>
+                        <core-table
+                            #coreTable
+                            class="custom-table ui-table"
+                            (reloadPage)="search()"
+                        >
+                            <thead>
+                                <tr>
+                                    <!-- Begin Table Column -->
+                                    <!-- STT -->
+                                    <th class="center">
+                                        <span style="width: 40px">{{
+                                            l("No")
+                                        }}</span>
+                                    </th>
+                                    <!-- Tên bước xử lý -->
+                                    <th style="width: 35%" sortField="stepName">
+                                        <span style="width: 150px">{{
+                                            l("ProcessStepName")
+                                        }}</span>
+                                    </th>
+                                    <!-- Thời gian cam kết trong tỉnh (giờ) -->
+                                    <th
+                                        style="width: 25%"
+                                        sortField="timeInProvince"
+                                    >
+                                        <span style="width: 270px">{{
+                                            l("TimeInProvince")
+                                        }}</span>
+                                    </th>
+                                    <!-- Thời gian cam kết ngoài tỉnh (giờ) -->
+                                    <th
+                                        style="width: 25%"
+                                        sortField="timeOutProvince"
+                                    >
+                                        <span style="width: 270px">{{
+                                            l("TimeOutProvince")
+                                        }}</span>
+                                    </th>
+                                    <!-- End Table Column -->
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    *ngFor="let record of dataTable.records"
+                                    class="selectable"
+                                    (dblclick)="onDblclick(record)"
+                                    (click)="selectRow($event, record)"
+                                >
+                                    <!-- Begin Table Value -->
+                                    <!-- STT -->
+                                    <td class="center">
+                                        <span class="mo-header"></span
+                                        >{{
+                                            filterInputSearch.skipCount +
+                                                dataTable.records.indexOf(
+                                                    record
+                                                ) +
+                                                1
+                                        }}
+                                    </td>
+                                    <!-- Tên bước xử lý -->
+                                    <td>
+                                        <span class="mo-header"></span
+                                        >{{ record.stepName }}
+                                    </td>
+                                    <!-- Thời gian cam kết trong tỉnh (giờ) -->
+                                    <td class="center">
+                                        <span class="mo-header"></span
+                                        >{{ record.timeInProvince }}
+                                    </td>
+                                    <!-- Thời gian cam kết ngoài tỉnh (giờ) -->
+                                    <td class="center">
+                                        <span class="mo-header"></span
+                                        >{{ record.timeOutProvince }}
+                                    </td>
+                                    <!-- End Table Value -->
+                                </tr>
+                            </tbody>
+                        </core-table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- <branch-modal #branchModal [multiple]="false" (onSelect)="onSelectBranch($event)"></branch-modal> -->
+<!-- <branch-modal #branchModal [multiple]="false"></branch-modal> -->

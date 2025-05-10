@@ -1,0 +1,216 @@
+<div [@routerTransition]>
+    <appToolbar #appToolbar></appToolbar>
+    <div id="page-list-area">
+        <div class="m-subheader">
+            <div class="row align-items-center">
+                <div class="mr-auto col-auto">
+                    <a [routerLink]="rootPage()" class="m-subheader__title m-subheader__title--separator link-to-list-page home-page">
+                        <span>{{l("HomePage")}}</span>
+                    </a>
+                    <h3 class="m-subheader__title m-subheader__title--separator">
+                        <!-- Begin Title -->
+                        <span>{{l("TimeOff")}}</span>
+                        <!-- End Title -->
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div id="content" class="m-content">
+            <div class="m-portlet m-portlet--mobile">
+                <div class="m-portlet__body">
+                    <form class="horizontal-form filter-form" autocomplete="off">
+                        <div class="m-form m-form--label-align-right">
+                            <div class="row align-items-center m--margin-bottom-30">
+                                <!-- Begin Filter -->
+                                <!-- Mã thời gian nghỉ -->
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label>{{l("TimeOffCode")}}</label>
+                                        <input [(ngModel)]="filterInput.timeOffCode" name="timeOffCode" autoFocus class="form-control m-input" type="text" maxlength="200" placeholder="{{l('EnterTimeOffCode')}}">
+                                    </div>
+                                </div>
+
+                                <!-- Tên nhân viên -->
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label>{{l("EmployeeName")}}</label>
+                                        <select2-custom [disabled]="" name="employeeId" #employeeId="ngModel" [(ngModel)]="filterInput.employeeId" [(list)]="employeeItems" [emptyText]="''" [valueMember]="'id'" [displayMember]="'employeeName'">
+                                        </select2-custom>
+                                    </div>
+                                </div>
+                                
+                                <!-- Trạng thái hoạt động -->
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label>{{l("RecordStatus")}}</label>
+                                        <all-code-select name="RECORD_STATUS" [(ngModel)]="filterInput.recordStatus" [emptyText]="l('SelectAll')" [cdName]="'RECORD_STATUS'">
+                                        </all-code-select>
+                                    </div>
+                                </div>
+
+                                <!-- Trạng thái duyệt -->
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label>{{l("AuthStatus")}}</label>
+                                        <all-code-select name="autH_STATUS" [(ngModel)]="filterInput.authStatus" [emptyText]="l('SelectAll')" [cdName]="'AUTH_STATUS'">
+                                        </all-code-select>
+                                    </div>
+                                </div>
+                                <!-- End Filter -->
+                                <div style="display:none;" class="col-md-12">
+                                    <div class="form-group">
+                                        <button *ngIf="appToolbar.buttonSearchEnable" class="btn btn-primary btn-search" (click)="onSearch()">{{l('Search')}}</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                    <div class="row align-items-center">
+                        <div class="primeng-datatable-container {{dataTable.isLoading}}">
+                            <div class="spinner-border m-5" role="status">
+                                <span class="sr-only">Loading...</span>
+                            </div>
+                            <core-table #coreTable class="custom-table ui-table" (reloadPage)="search()">
+                                <thead>
+                                    <tr>
+                                        <!-- Begin Table Column -->
+                                        <!-- STT -->
+                                        <th class="center">
+                                            <span style="width: 40px">{{l("No")}}</span>
+                                        </th>
+                                        <!-- Mã thời gian nghỉ -->
+                                        <th style="width:25%" sortField="timeOffCode">
+                                            <span style="width: 130px">{{l("TimeOffCode")}}</span>
+                                        </th>
+                                        <!-- Tên nhân viên -->
+                                        <th style="width:25%" sortField="employeeName">
+                                            <span style="width: 130px">{{l("EmployeeName")}}</span>
+                                        </th>
+                                        <!-- Thời gian bắt đầu nghỉ -->
+                                        <th style="width:25%" sortField="startTime">
+                                            <span style="width: 130px">{{l("StartTime")}}</span>
+                                        </th>
+                                        <!-- Thời gian nghỉ kết thúc -->
+                                        <th style="width:25%" sortField="endTime">
+                                            <span style="width: 130px">{{l("EndTime")}}</span>
+                                        </th>
+                                        <!-- Lý do -->
+                                        <th style="width:25%" sortField="reason">
+                                            <span style="width: 130px">{{l("Reason")}}</span>
+                                        </th>
+                                        <!-- Minh chứng -->
+                                        <th style="width:25%" sortField="proofs">
+                                            <span style="width: 130px">{{l("Proof")}}</span>
+                                        </th>
+                                        <!-- Hoạt động -->
+                                        <th style="width:20%" sortField="recordStatus">
+                                            <span style="width: 150px">{{l("IsActive")}}</span>
+                                        </th>
+                                        <!-- Trạng thái duyệt -->
+                                        <th style="width:20%" sortField="authStatus">
+                                            <span style="width: 150px">{{l("AuthStatus")}}</span>
+                                        </th>
+                                        <!-- End Table Column -->
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let record of dataTable.records
+                                                let rowIndex = index" 
+                                    class="selectable" (dblclick)="onDblclick(record)" (click)="selectRow($event,record)">
+                                        <!-- Begin Table Value -->
+                                        <!-- STT -->
+                                        <td class="center"><span class="mo-header"></span>{{(filterInputSearch.skipCount + dataTable.records.indexOf(record)) + 1}}
+                                        </td>
+                                        <!-- Mã thời gian nghỉ -->
+                                        <td><span class="mo-header"></span>{{record.timeOffCode}}</td>
+                                        <!-- Tên nhân viên -->
+                                        <td><span class="mo-header"></span>{{record.employeeName}}</td>
+                                        <!-- Thời gian bắt đầu nghỉ -->
+                                        <td><span class="mo-header"></span>{{record.startTime | date: 'dd/MM/yyyy HH:mm'}}</td>
+                                        <!-- Thời gian nghỉ kết thúc -->
+                                        <td><span class="mo-header"></span>{{record.endTime | date: 'dd/MM/yyyy HH:mm'}}</td>
+                                        <!-- Lý do -->
+                                        <td><span class="mo-header"></span>{{record.reason}}</td>
+                                        <!-- Minh chứng -->
+                                        <td><span class="mo-header">
+                                            <!-- <div class="carousel">
+                                                <div class="carousel-inner">
+                                                    <div
+                                                        *ngFor="
+                                                            let image of record.proofs;
+                                                            let i = index
+                                                        "
+                                                        class="carousel-item"
+                                                        [class.active]="
+                                                            i ===
+                                                            currentIndexArray[
+                                                                rowIndex
+                                                            ]
+                                                        "
+                                                    >
+                                                        <img
+                                                            [src]="image"
+                                                            alt="Carousel image {{
+                                                                i + 1
+                                                            }}"
+                                                            (click)="
+                                                                openImageModal(
+                                                                    image
+                                                                )
+                                                            "
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <button
+                                                    class="carousel-control prev"
+                                                    (click)="prev(rowIndex)"
+                                                >
+                                                    &#10094;
+                                                </button>
+                                                <button
+                                                    class="carousel-control next"
+                                                    (click)="next(rowIndex)"
+                                                >
+                                                    &#10095;
+                                                </button>
+                                            </div> -->
+                                            <img src="{{record.proofs}}" alt="Image" (click)="openImageModal(record.proofs)" class="img-thumbnail" style="width: 100px; height: 100px; cursor: pointer;" />
+                                            <!-- <div class="carousel">
+                                                <div class="carousel-inner">
+                                                    <div class="carousel-item active">
+                                                        <img
+                                                            [src]="record.proofs"
+                                                            alt="Carousel image"
+                                                            (click)="openImageModal(record.proofs)"
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <button
+                                                    class="carousel-control prev"
+                                                    (click)="prev(rowIndex)"
+                                                >
+                                                    &#10094;
+                                                </button>
+                                                <button
+                                                    class="carousel-control next"
+                                                    (click)="next(rowIndex)"
+                                                >
+                                                    &#10095;
+                                                </button>
+                                            </div> -->
+                                        </span></td>
+                                        <!-- Hoạt động -->
+                                        <td class="center"><span class="mo-header"></span>{{record.recordStatus == 1 ? l('IsActive') : l('NotActive')}}</td>
+                                        <!-- Trạng thái duyệt -->
+                                        <td class="center"><span class="mo-header"></span>{{record.authStatus == "A" ? l('Approved') : l('NotApproved')}}</td>
+                                        <!-- End Table Value -->
+                                    </tr>
+                                </tbody>
+                            </core-table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>

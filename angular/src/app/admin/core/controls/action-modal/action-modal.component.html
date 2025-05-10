@@ -1,0 +1,85 @@
+<popup-frame
+    [title]="ActionTitle"
+    [showSearchButton]="false"
+    (onSearchEvent)="buttonSearch()"
+    (onSelectEvent)="accept()"
+    #popupFrame
+>
+    <div class="horizontal-form filter-form" autocomplete="off">
+        <div class="m-form m-form--label-align-right">
+            <div class="row align-items-center m--margin-bottom-30">
+                <!-- Begin Filter -->
+                <!-- <h5 class="popup-title col-md-12">{{l("SearchContains")}}</h5> -->
+
+                <div class="col-md-4">
+                    <div class="form-group required">
+                        <label>{{ l("Action") }}</label>
+                        <select2-custom
+                            (onChangeSelect2)="onChangeAction($event)"
+                            required
+                            name="actionId"
+                            [(ngModel)]="result.actionId"
+                            [(list)]="lstUnit"
+                            [emptyText]="''"
+                            [valueMember]="'id'"
+                            [displayMember]="'actionName'"
+                        >
+                        </select2-custom>
+                        <div class="error-message" *ngIf="isShowError">
+                            <span
+                                >{{ l("Action") }}
+                                {{ l("ValidationRequired") }}</span
+                            >
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lý do -->
+                <div class="col-md-4">
+                    <div class="form-group required">
+                        <label>{{ l("Reason") }}</label>
+                        <select2-custom
+                            [disabled]="!showReason"
+                            (onChangeSelect2)="onChangeReason($event)"
+                            required
+                            name="reasonId"
+                            [(ngModel)]="result.reasonId"
+                            [(list)]="lstReason"
+                            [emptyText]="''"
+                            [valueMember]="'id'"
+                            [displayMember]="'reasonName'"
+                        >
+                        </select2-custom>
+                        <div
+                            class="error-message"
+                            *ngIf="isShowError && showReason"
+                        >
+                            <span
+                                >{{ l("Reason") }}
+                                {{ l("ValidationRequired") }}</span
+                            >
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mô tả lý do -->
+                <div class="col-md-4">
+                    <div class="form-group m-form__group align-items-center">
+                        <div class="form-group">
+                            <label>{{ l("ReasonContent") }}</label>
+                            <input
+                                [disabled]="!showReason"
+                                [(ngModel)]="result.reasonContent"
+                                [ngModelOptions]="{ standalone: true }"
+                                class="form-control m-input"
+                                type="text"
+                            />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- <button hidden (click)="search()"></button> -->
+            </div>
+        </div>
+    </div>
+</popup-frame>

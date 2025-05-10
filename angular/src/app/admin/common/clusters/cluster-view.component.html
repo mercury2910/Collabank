@@ -1,0 +1,489 @@
+<div [@routerTransition]>
+    <appToolbar #appToolbar></appToolbar>
+    <div class="m-subheader">
+        <div class="row align-items-center">
+            <div class="mr-auto col-auto">
+                <!-- Begin Title -->
+                <a
+                    [routerLink]="rootPage()"
+                    class="m-subheader__title m-subheader__title--separator link-to-list-page home-page"
+                >
+                    <span>{{ l("HomePage") }}</span>
+                </a>
+                <h3
+                    (click)="goBack()"
+                    class="m-subheader__title m-subheader__title--separator link-to-list-page"
+                >
+                    <span>{{ l("ClusterCategory") }}</span>
+                </h3>
+                <span [ngSwitch]="editPageState" class="m-section__sub">
+                    <span *ngSwitchCase="EditPageState.add">{{
+                        l("Toolbar_Create")
+                    }}</span>
+                    <span *ngSwitchCase="EditPageState.edit">{{
+                        l("Toolbar_Update")
+                    }}</span>
+                    <span *ngSwitchCase="EditPageState.viewDetail">{{
+                        l("Toolbar_ViewDetail")
+                    }}</span>
+                </span>
+                <!-- End Title -->
+            </div>
+            <div class="col text-right mt-3 mt-md-0"></div>
+        </div>
+    </div>
+
+    <div id="content" class="m-content">
+        <div class="m-portlet m-portlet--mobile">
+            <div class="m-portlet__body">
+                <!-- Begin Form -->
+                <form
+                    #editForm="ngForm"
+                    id="editForm"
+                    novalidate
+                    (ngSubmit)="saveInput()"
+                    autocomplete="off"
+                >
+                    <div class="modal-body row">
+                        <div class="col-md-12 align-right">
+                            <div class="form-group">
+                                <auth-status-input-page
+                                    [authStatus]="inputModel.authStatus"
+                                ></auth-status-input-page>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12"></div>
+                        <!-- Mã cụm -->
+                        <div class="col-md-4" style="padding-top: 5px">
+                            <div class="form-group required">
+                                <label>{{ l("ClusterCode") }}</label>
+                                <input
+                                    required
+                                    class="form-control"
+                                    [disabled]="disableInput"
+                                    type="text"
+                                    #clusterCode="ngModel"
+                                    name="clusterCode"
+                                    [(ngModel)]="inputModel.clusterCode"
+                                    maxlength="200"
+                                />
+                            </div>
+                        </div>
+
+                        <div class="col-md-12"></div>
+                        <!-- Tên cụm -->
+                        <div class="col-md-4" style="padding-top: 5px">
+                            <div class="form-group required">
+                                <label>{{ l("ClusterName") }}</label>
+                                <input
+                                    required
+                                    class="form-control"
+                                    [disabled]="disableInput"
+                                    type="text"
+                                    #clusterName="ngModel"
+                                    name="clusterName"
+                                    [(ngModel)]="inputModel.clusterName"
+                                    maxlength="200"
+                                />
+                            </div>
+                        </div>
+
+                        <div class="col-md-12"></div>
+                        <!-- Hoạt động -->
+                        <div class="col-md-4" style="padding-top: 5px">
+                            <div class="form-group outter-vertical-center">
+                                <div class="form-group inner-vertical-center">
+                                    <label class="m-checkbox" for="recordStatus"
+                                        >{{ l("IsActive") }}
+                                        <input
+                                            type="checkbox"
+                                            id="recordStatus"
+                                            #recordStatus
+                                            name="recordStatus"
+                                            [disabled]="disableInput"
+                                            [checked]="
+                                                inputModel.recordStatus == '1'
+                                            "
+                                            (change)="
+                                                inputModel.recordStatus =
+                                                    recordStatus.checked
+                                                        ? '1'
+                                                        : '0'
+                                            "
+                                        />
+                                        <span></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12"></div>
+                        <!-- Ghi chú -->
+                        <div class="col-md-4" style="padding-top: 5px">
+                            <div class="form-group">
+                                <label>{{ l("Note") }}</label>
+                                <textarea
+                                    class="form-control"
+                                    [disabled]="disableInput"
+                                    type="text"
+                                    #notes="ngModel"
+                                    name="notes"
+                                    [(ngModel)]="inputModel.notes"
+                                    placeholder="{{ l('EnterContent') }}"
+                                ></textarea>
+                            </div>
+                        </div>
+
+                        <div
+                            class="col-md-12"
+                            style="padding-top: 10px"
+                            *ngIf="this.units.length > 0"
+                        >
+                            <div class="row">
+                                <div class="col-md-3" style="margin-top: 10px">
+                                    <h3>{{ l("ListUnit") }}</h3>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12"></div>
+                        <div class="col-md-12" *ngIf="units.length > 0">
+                            <div
+                                class="row align-items-center"
+                                style="padding: 5px 15px"
+                            >
+                                <div class="primeng-datatable-container">
+                                    <div class="custom-table ui-table">
+                                        <div class="table-container">
+                                            <table #table id="{{ id }}">
+                                                <thead>
+                                                    <tr>
+                                                        <!-- Begin Table Column -->
+                                                        <!-- STT -->
+                                                        <th class="center">
+                                                            <span
+                                                                style="
+                                                                    width: 40px;
+                                                                "
+                                                                >{{
+                                                                    l("No")
+                                                                }}</span
+                                                            >
+                                                        </th>
+                                                        <!-- Mã đơn vị -->
+                                                        <th class="form-group">
+                                                            <span
+                                                                style="
+                                                                    width: 150px;
+                                                                "
+                                                                >{{
+                                                                    l(
+                                                                        "UnitCode"
+                                                                    )
+                                                                }}</span
+                                                            >
+                                                        </th>
+                                                        <!-- Tên đơn vị -->
+                                                        <th class="form-group">
+                                                            <span
+                                                                style="
+                                                                    width: 200px;
+                                                                "
+                                                                >{{
+                                                                    l(
+                                                                        "UnitName"
+                                                                    )
+                                                                }}</span
+                                                            >
+                                                        </th>
+                                                        <!-- Tên khu vực -->
+                                                        <th class="form-group">
+                                                            <span
+                                                                style="
+                                                                    width: 250px;
+                                                                "
+                                                                >{{
+                                                                    l(
+                                                                        "AreaName"
+                                                                    )
+                                                                }}</span
+                                                            >
+                                                        </th>
+                                                        <!-- Địa chỉ -->
+                                                        <th class="form-group">
+                                                            <span
+                                                                style="
+                                                                    width: 250px;
+                                                                "
+                                                                >{{
+                                                                    l("Address")
+                                                                }}</span
+                                                            >
+                                                        </th>
+                                                        <!-- Số điện thoại -->
+                                                        <th class="form-group">
+                                                            <span
+                                                                style="
+                                                                    width: 200px;
+                                                                "
+                                                                >{{
+                                                                    l(
+                                                                        "PhoneNumber"
+                                                                    )
+                                                                }}</span
+                                                            >
+                                                        </th>
+                                                    </tr>
+                                                </thead>
+
+                                                <tbody>
+                                                    <tr
+                                                        *ngFor="
+                                                            let unit of units;
+                                                            let number = index;
+                                                            trackBy: trackByUnit
+                                                        "
+                                                        class="selectable"
+                                                    >
+                                                        <!-- Begin Table Value -->
+                                                        <!-- STT -->
+                                                        <td class="center">
+                                                            <span
+                                                                class="mo-header"
+                                                            ></span
+                                                            >{{ number + 1 }}
+                                                        </td>
+                                                        <!-- Mã đơn vị -->
+                                                        <td>
+                                                            <span
+                                                                class="mo-header"
+                                                            ></span
+                                                            >{{ unit.unitCode }}
+                                                        </td>
+                                                        <!-- Tên đơn vị -->
+                                                        <td>
+                                                            <span
+                                                                class="mo-header"
+                                                            ></span
+                                                            >{{ unit.unitName }}
+                                                        </td>
+                                                        <!-- Tên khu vực -->
+                                                        <td>
+                                                            <span
+                                                                class="mo-header"
+                                                            ></span>
+                                                        </td>
+                                                        <!-- Địa chỉ -->
+                                                        <td>
+                                                            <span
+                                                                class="mo-header"
+                                                            ></span
+                                                            >{{ unit.address }}
+                                                        </td>
+                                                        <!-- Số điện thoại -->
+                                                        <td>
+                                                            <span
+                                                                class="mo-header"
+                                                            ></span
+                                                            >{{
+                                                                unit.phoneNumber
+                                                            }}
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                                <span class="total-records-count">
+                                    {{ l("TotalRecordsCount") }}
+                                    {{ units.length }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12"></div>
+
+                        <div
+                            class="col-md-12"
+                            style="padding-top: 10px"
+                            *ngIf="this.employees.length > 0"
+                        >
+                            <div class="row">
+                                <div class="col-md-3" style="margin-top: 10px">
+                                    <h3>{{ l("ListEmployee") }}</h3>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12"></div>
+                        <div class="col-md-12" *ngIf="employees.length > 0">
+                            <div
+                                class="row align-items-center"
+                                style="padding: 5px 15px"
+                            >
+                                <div class="primeng-datatable-container">
+                                    <div class="custom-table ui-table">
+                                        <div class="table-container">
+                                            <table #table id="{{ id }}">
+                                                <thead>
+                                                    <tr>
+                                                        <!-- Begin Table Column -->
+                                                        <!-- STT -->
+                                                        <th class="center">
+                                                            <span
+                                                                style="
+                                                                    width: 40px;
+                                                                "
+                                                                >{{
+                                                                    l("No")
+                                                                }}</span
+                                                            >
+                                                        </th>
+                                                        <!-- Mã nhân viên -->
+                                                        <th class="form-group">
+                                                            <span
+                                                                style="
+                                                                    width: 150px;
+                                                                "
+                                                                >{{
+                                                                    l(
+                                                                        "EmployeeCode"
+                                                                    )
+                                                                }}</span
+                                                            >
+                                                        </th>
+                                                        <!-- Tên nhân viên -->
+                                                        <th class="form-group">
+                                                            <span
+                                                                style="
+                                                                    width: 200px;
+                                                                "
+                                                                >{{
+                                                                    l(
+                                                                        "EmployeeName"
+                                                                    )
+                                                                }}</span
+                                                            >
+                                                        </th>
+                                                        <!-- Chức danh -->
+                                                        <th class="form-group">
+                                                            <span
+                                                                style="
+                                                                    width: 200px;
+                                                                "
+                                                                >{{
+                                                                    l("Title")
+                                                                }}</span
+                                                            >
+                                                        </th>
+                                                        <!-- Tên đơn vị -->
+                                                        <th class="form-group">
+                                                            <span
+                                                                style="
+                                                                    width: 250px;
+                                                                "
+                                                                >{{
+                                                                    l(
+                                                                        "UnitName"
+                                                                    )
+                                                                }}</span
+                                                            >
+                                                        </th>
+                                                        <!-- Tên phòng ban -->
+                                                        <th class="form-group">
+                                                            <span
+                                                                style="
+                                                                    width: 250px;
+                                                                "
+                                                                >{{
+                                                                    l(
+                                                                        "DepartmentName"
+                                                                    )
+                                                                }}</span
+                                                            >
+                                                        </th>
+                                                    </tr>
+                                                </thead>
+
+                                                <tbody>
+                                                    <tr
+                                                        *ngFor="
+                                                            let employee of employees;
+                                                            let number = index
+                                                        "
+                                                        class="selectable"
+                                                    >
+                                                        <!-- Begin Table Value -->
+                                                        <!-- STT -->
+                                                        <td class="center">
+                                                            <span
+                                                                class="mo-header"
+                                                            ></span
+                                                            >{{ number + 1 }}
+                                                        </td>
+                                                        <!-- Mã nhân viên -->
+                                                        <td>
+                                                            <span
+                                                                class="mo-header"
+                                                            ></span
+                                                            >{{
+                                                                employee.employeeCode
+                                                            }}
+                                                        </td>
+                                                        <!-- Tên nhân viên -->
+                                                        <td>
+                                                            <span
+                                                                class="mo-header"
+                                                            ></span
+                                                            >{{
+                                                                employee.employeeName
+                                                            }}
+                                                        </td>
+                                                        <!-- Chức danh -->
+                                                        <td>
+                                                            <span
+                                                                class="mo-header"
+                                                            ></span
+                                                            >{{
+                                                                employee.title
+                                                            }}
+                                                        </td>
+                                                        <!-- Tên đơn vị -->
+                                                        <td>
+                                                            <span
+                                                                class="mo-header"
+                                                            ></span
+                                                            >{{
+                                                                employee.unitName
+                                                            }}
+                                                        </td>
+                                                        <!-- Tên phòng ban -->
+                                                        <td>
+                                                            <span
+                                                                class="mo-header"
+                                                            ></span
+                                                            >{{
+                                                                employee.depName
+                                                            }}
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                                <span class="total-records-count">
+                                    {{ l("TotalRecordsCount") }}
+                                    {{ employees.length }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                <!-- Begin Form -->
+            </div>
+        </div>
+    </div>
+</div>

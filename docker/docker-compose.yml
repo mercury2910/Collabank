@@ -1,0 +1,60 @@
+services:
+  # Reverse Proxy Traefik
+  reverse-proxy:
+    image: traefik:latest
+    command: --api.insecure=true --providers.docker
+    ports:
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  whoami:
+    image: traefik/whoami
+    labels:
+      - "traefik.http.routers.whoami.rule=Host(`whoami.docker.localhost`)"
+
+  redis:
+    image: redis:latest
+    command: redis-server
+    ports:
+    - "6379:6379"
+    labels:
+      - "traefik.http.routers.redis.rule=Host(`redis.docker.localhost`)"
+      - "traefik.http.services.redis.loadbalancer.server.port=6379"
+
+  seq:
+    image: datalust/seq
+    env_file:
+      - .env
+    environment:
+      - ACCEPT_EULA=Y
+    labels:
+      - "traefik.http.routers.seq.rule=Host(`seq.docker.localhost`)"
+      - "traefik.http.services.seq.loadbalancer.server.port=80"
+
+  backend:
+    build:
+      context: ../core
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    labels:
+      - "traefik.http.routers.backend.rule=Host(`backend.docker.localhost`)"
+      - "traefik.http.services.backend.loadbalancer.server.port=80"
+
+  mlservice:
+    build:
+      context: ../python
+      dockerfile: Dockerfile
+    labels:
+      - "traefik.http.routers.mlservice.rule=Host(`mlservice.docker.localhost`)"
+      - "traefik.http.services.mlservice.loadbalancer.server.port=80"
+
+  frontend:
+    build:
+      context: ../angular
+      dockerfile: Dockerfile
+    labels:
+      - "traefik.http.routers.frontend.rule=Host(`frontend.docker.localhost`)"
+      - "traefik.http.services.frontend.loadbalancer.server.port=4200"

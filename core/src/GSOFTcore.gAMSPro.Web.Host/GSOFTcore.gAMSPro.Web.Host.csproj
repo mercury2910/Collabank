@@ -1,0 +1,107 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+	<Import Project="..\..\common.props"></Import>
+	<PropertyGroup>
+		<TargetFramework>net5.0</TargetFramework>
+		<AssetTargetFallback>$(AssetTargetFallback);portable-net45+win8+wp8+wpa81;</AssetTargetFallback>
+		<PreserveCompilationContext>true</PreserveCompilationContext>
+		<AssemblyName>GSOFTcore.gAMSPro.Web.Host</AssemblyName>
+		<OutputType>Exe</OutputType>
+		<PackageId>GSOFTcore.gAMSPro.Web.Host</PackageId>
+		<UserSecretsId>GSOFTcore-gAMSPro-894FDFC1-6482-4A56-926A-3C46C9FE0329</UserSecretsId>
+		<RootNamespace>GSOFTcore.gAMSPro.Web</RootNamespace>
+		<AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+		<GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
+		<LangVersion>7.2</LangVersion>
+		<TypeScriptToolsVersion>3.4</TypeScriptToolsVersion>
+		<NoWin32Manifest>true</NoWin32Manifest>
+	</PropertyGroup>
+	<ItemGroup>
+		<Compile Remove="Reports\**" />
+		<Compile Remove="wwwroot\upload_files\**" />
+		<Content Remove="Reports\**" />
+		<Content Remove="wwwroot\upload_files\**" />
+		<EmbeddedResource Remove="Reports\**" />
+		<EmbeddedResource Remove="wwwroot\upload_files\**" />
+		<None Remove="Reports\**" />
+		<None Remove="wwwroot\upload_files\**" />
+	</ItemGroup>
+	<ItemGroup>
+		<Content Remove="rules.json" />
+		<Content Remove="wwwroot\swagger\ui\index.html" />
+	</ItemGroup>
+	<ItemGroup>
+		<None Remove="Properties\Aspose.lic" />
+	</ItemGroup>
+	<ItemGroup>
+		<None Include="app.config" />
+		<None Include="rules.json">
+		  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+		<None Include="wwwroot\Plugins\.gitkeep" />
+		<None Update="Dockerfile">
+			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</None>
+		<None Update="log4net.config">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+		</None>
+		<None Update="wwwroot\**\*">
+			<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+		</None>
+		<None Update="Properties\Aspose.lic">
+			<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+		</None>
+	</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\GSOFTcore.gAMSPro.Migrator\GSOFTcore.gAMSPro.Migrator.csproj" />
+		<ProjectReference Include="..\GSOFTcore.gAMSPro.Web.Core\GSOFTcore.gAMSPro.Web.Core.csproj" />
+	</ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="Hangfire.Dashboard.Authorization" Version="3.1.0" />
+		<PackageReference Include="Microsoft.AspNetCore" Version="2.2.0" />
+		<PackageReference Include="Serilog.AspNetCore" Version="8.0.0" />
+		<PackageReference Include="System.Data.SqlClient" Version="4.8.6" />
+		<PackageReference Include="Serilog.Settings.Configuration" Version="8.0.0" />
+		<PackageReference Include="Serilog.Sinks.Seq" Version="7.0.0" />
+		<PackageReference Include="Serilog.Sinks.Console" Version="5.0.1" />
+		<PackageReference Include="Hangfire.Core" Version="1.8.11" />
+		<PackageReference Include="Hangfire.Redis.StackExchange" Version="1.9.3" />
+		<PackageReference Include="Microsoft.AspNetCore.CookiePolicy" Version="2.2.8" />
+		<PackageReference Include="Microsoft.AspNetCore.HttpOverrides" Version="2.2.0" />
+		<PackageReference Include="Microsoft.AspNetCore.Mvc.Cors" Version="2.2.0" />
+		<PackageReference Include="Microsoft.AspNetCore.Session" Version="2.2.0" />
+		<PackageReference Include="EntityFrameworkCore.Exceptions.SqlServer" Version="3.1.4" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="5.0.10">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+
+		<PackageReference Include="Abp.Castle.Log4Net" Version="6.5.0" />
+	</ItemGroup>
+	<ItemGroup>
+		<EmbeddedResource Include="Properties\Aspose.lic" />
+		<EmbeddedResource Include="wwwroot\swagger\ui\index.html" />
+	</ItemGroup>
+	<ItemGroup>
+		<Folder Include="wwwroot\Plugins\" />
+	</ItemGroup>
+	<Target Name="PreBuild" BeforeTargets="PreBuildEvent">
+		<Exec Condition="'$(OS)' == 'Windows_NT'" Command="prebuild.bat $(TargetPath)" />
+		<Exec Condition="'$(OS)' != 'Windows_NT'" Command="sh prebuild.sh $(TargetPath)" />
+	</Target>
+	<PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+		<TypeScriptTarget>ES3</TypeScriptTarget>
+		<TypeScriptJSXEmit>React</TypeScriptJSXEmit>
+		<TypeScriptModuleKind>ES6</TypeScriptModuleKind>
+		<TypeScriptCompileOnSaveEnabled>True</TypeScriptCompileOnSaveEnabled>
+		<TypeScriptNoImplicitAny>False</TypeScriptNoImplicitAny>
+		<TypeScriptRemoveComments>False</TypeScriptRemoveComments>
+		<TypeScriptOutFile />
+		<TypeScriptOutDir />
+		<TypeScriptGeneratesDeclarations>False</TypeScriptGeneratesDeclarations>
+		<TypeScriptNoEmitOnError>True</TypeScriptNoEmitOnError>
+		<TypeScriptSourceMap>True</TypeScriptSourceMap>
+		<TypeScriptMapRoot />
+		<TypeScriptSourceRoot />
+	</PropertyGroup>
+</Project>

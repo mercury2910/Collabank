@@ -1,0 +1,24 @@
+﻿using Common.gAMSPro.Intfs.Users;
+using Common.gAMSPro.Intfs.Users.Dto;
+using Core.gAMSPro;
+using System;
+using System.Collections.Generic;
+using System.Text;
+using System.Threading.Tasks;
+using Common.gAMSPro.Consts;
+using Abp.Application.Services.Dto;
+using System.Linq;
+using Abp.Authorization;
+
+namespace Common.gAMSPro.Impls.Users
+{
+	[AbpAuthorize]
+    public class CmUserAppService : gAMSProCoreAppServiceBase, ICmUserAppService
+    {
+        public async Task<PagedResultDto<TLUSER_GETBY_BRANCHID_ENTITY>> TLUSER_GETBY_BRANCHID(TLUSER_GETBY_BRANCHID_ENTITY tlUserFilter)
+        {
+            return await storeProcedureProvider
+            .GetPagingData<TLUSER_GETBY_BRANCHID_ENTITY>(CommonStoreProcedureConsts.TLUSER_GETBY_BRANCHID, tlUserFilter);
+        }
+    }
+}

@@ -1,0 +1,294 @@
+<div [@routerTransition]>
+    <appToolbar #appToolbar></appToolbar>
+    <div class="m-subheader">
+        <div class="row align-items-center">
+            <div class="mr-auto col-auto">
+                <!-- Begin Title -->
+                <a
+                    [routerLink]="rootPage()"
+                    class="m-subheader__title m-subheader__title--separator link-to-list-page home-page"
+                >
+                    <span>{{ l("HomePage") }}</span>
+                </a>
+                <h3
+                    (click)="goBack()"
+                    class="m-subheader__title m-subheader__title--separator link-to-list-page"
+                >
+                    <span>{{l("TimeOff")}}</span>
+                </h3>
+                <span [ngSwitch]="editPageState" class="m-section__sub">
+                    <span *ngSwitchCase="EditPageState.add">{{
+                        l("Toolbar_Create")
+                    }}</span>
+                    <span *ngSwitchCase="EditPageState.edit">{{
+                        l("Toolbar_Update")
+                    }}</span>
+                    <span *ngSwitchCase="EditPageState.viewDetail">{{
+                        l("Toolbar_ViewDetail")
+                    }}</span>
+                </span>
+                <!-- End Title -->
+            </div>
+            <div class="col text-right mt-3 mt-md-0"></div>
+        </div>
+    </div>
+
+    <div id="content" class="m-content">
+        <div class="m-portlet m-portlet--mobile">
+            <div class="m-portlet__body">
+                <!-- Begin Form -->
+                <form
+                    #editForm="ngForm"
+                    id="editForm"
+                    novalidate
+                    (ngSubmit)="saveInput()"
+                    autocomplete="off"
+                >
+                    <div class="modal-body row">
+                        <div class="col-md-12 align-right">
+                            <div class="form-group">
+                                <auth-status-input-page
+                                    [authStatus]="inputModel.authStatus"
+                                ></auth-status-input-page>
+                            </div>
+                        </div>
+
+                        <!-- Mã thời gian nghỉ -->
+                        <div class="col-md-3">
+                            <div class="form-group required">
+                                <label>{{ l("TimeOffCode") }}</label>
+                                <input
+                                    required
+                                    class="form-control"
+                                    [disabled]="disableInput"
+                                    type="text"
+                                    #reasonName="ngModel"
+                                    name="reasonName"
+                                    [(ngModel)]="inputModel.timeOffCode"
+                                    maxlength="200"
+                                    placeholder="{{ l('EnterTimeOffCode') }}"
+                                />
+                                <!-- <div
+                                    class="error-message"
+                                    *ngIf="timeOffCode.invalid && isShowError"
+                                >
+                                    <span *ngIf="timeOffCode?.errors.required"
+                                        >{{ l("TimeOffCode") }}
+                                        {{ l("ValidationRequired") }}</span
+                                    >
+                                </div> -->
+                            </div>
+                        </div>
+                        <div class="col-md-12"></div>
+                        <!-- Nhân viên -->
+                        <div class="col-md-3" style="padding-top: 5px">
+                            <div class="form-group required">
+                                <label>{{ l("Employee") }}</label>
+                                <select2-custom
+                                    (onChangeSelect2)="
+                                        onChangeEmployeeName($event)
+                                    "
+                                    [disabled]="disableInput"
+                                    name="employeeId"
+                                    #employeeId="ngModel"
+                                    [(ngModel)]="inputModel.employeeId"
+                                    [(list)]="employeeItems"
+                                    [emptyText]="''"
+                                    [valueMember]="'id'"
+                                    [displayMember]="'employeeName'"
+                                >
+                                </select2-custom>
+                                <!-- <div
+                                    class="error-message"
+                                    *ngIf="
+                                        !inputModel.actionName && isShowError
+                                    "
+                                >
+                                    <span
+                                        >{{ l("Action") }}
+                                        {{ l("ValidationRequired") }}</span
+                                    >
+                                </div> -->
+                            </div>
+                        </div>
+
+                        <div class="col-md-12"></div>
+                        <!-- Thời gian bắt đầu -->
+                        <div class="col-md-3" style="padding-top: 5px">
+                            <div class="form-group required">
+                                <label>{{ l("StartTime") }}</label>
+                                <input
+                                    type="datetime-local"
+                                    id="startTime"
+                                    name="startTime"
+                                    class="form-control"
+                                    value="{{ startTimeString }}"
+                                    (change)="
+                                        onStartTimeChange($event)
+                                    "
+                                />
+                                <!-- <div
+                                    class="error-message"
+                                    *ngIf="startTime.invalid && isShowError"
+                                >
+                                    <span *ngIf="startTime?.errors.required"
+                                        >{{ l("StartTime") }}
+                                        {{ l("ValidationRequired") }}</span
+                                    >
+                                </div> -->
+                            </div>
+                        </div>
+                        <div class="col-md-12"></div>
+                        <!-- Thời gian kết thúc -->
+                        <div class="col-md-3" style="padding-top: 5px">
+                            <div class="form-group required">
+                                <label>{{ l("EndTime") }}</label>
+                                <input
+                                    type="datetime-local"
+                                    id="endTime"
+                                    name="endTime"
+                                    class="form-control"
+                                    value="{{ endTimeString }}"
+                                    (change)="
+                                        onEndTimeChange($event)
+                                    "
+                                />
+                                <!-- <div
+                                    class="error-message"
+                                    *ngIf="endTime.invalid && isShowError"
+                                >
+                                    <span *ngIf="endTime?.errors.required"
+                                        >{{ l("EndTime") }}
+                                        {{ l("ValidationRequired") }}</span
+                                    >
+                                </div> -->
+                            </div>  
+                        </div>
+                        <div class="col-md-12"></div>
+
+                        <!-- Lý do -->
+                        <div class="col-md-3">
+                            <div class="form-group required">
+                                <label>{{ l("Reason") }}</label>
+                                <input
+                                    required
+                                    class="form-control"
+                                    [disabled]="disableInput"
+                                    type="text"
+                                    #reasonName="ngModel"
+                                    name="reason"
+                                    [(ngModel)]="inputModel.reason"
+                                    maxlength="200"
+                                    placeholder="{{ l('EnterReason') }}"
+                                />
+                                <div
+                                    class="error-message"
+                                    *ngIf="reasonName.invalid && isShowError"
+                                >
+                                    <span *ngIf="reason?.errors.required"
+                                        >{{ l("Reason") }}
+                                        {{ l("ValidationRequired") }}</span
+                                    >
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12"></div>
+
+                        <!-- Minh chứng -->
+                        <div class="col-md-3" style="padding-top: 5px">
+                            <div class="form-group">
+                                <label>{{ l("Proof") }}</label>
+                                <div
+                                    class="file-input-group file-group"
+                                >
+                                    <input
+                                        #control1
+                                        readonly="readonly"
+                                        type="text"
+                                        class="form-control"
+                                        [(ngModel)]="
+                                            inputModel.proofs
+                                        "
+                                        name="inputModel.proofs"
+                                        style="cursor: pointer"
+                                        (click)="downloadFile()"
+                                    />
+
+                                    <button
+                                        style="margin-left: 0px"
+                                        type="button"
+                                        class="btn btn-primary"
+                                        [disabled]="disableInput"
+                                        (click)="importFileFromServer()"
+                                    >
+                                        {{ l("ChooseFile") }}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12"></div>
+                        <!-- Hoạt động -->
+                        <div class="col-md-3" style="padding-top: 5px">
+                            <div class="form-group outter-vertical-center">
+                                <div class="form-group inner-vertical-center">
+                                    <label
+                                        class="m-checkbox"
+                                        for="recorD_STATUS"
+                                        >{{ l("IsActive") }}
+                                        <input
+                                            type="checkbox"
+                                            id="recorD_STATUS"
+                                            #recorD_STATUS
+                                            name="recorD_STATUS"
+                                            [disabled]="disableInput"
+                                            [checked]="
+                                                inputModel.recordStatus == '1'
+                                            "
+                                            (change)="
+                                                inputModel.recordStatus =
+                                                    recorD_STATUS.checked
+                                                        ? '1'
+                                                        : '0'
+                                            "
+                                        />
+                                        <span></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12"></div>
+                        <!-- Ghi chú -->
+                        <div class="col-md-3" style="padding-top: 5px">
+                            <div class="form-group">
+                                <label>{{ l("Note") }}</label>
+                                <textarea
+                                    class="form-control"
+                                    [disabled]="disableInput"
+                                    type="text"
+                                    #notes="ngModel"
+                                    name="notes"
+                                    [(ngModel)]="inputModel.notes"
+                                    placeholder="{{ l('EnterContent') }}"
+                                ></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                <!-- Begin Form -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<input
+    type="file"
+    name="first"
+    accept=".zip,.rar"
+    (change)="uploadFile($event)"
+    hidden
+    #fileControl
+/>
+
+<!-- <branch-modal #branchModal [multiple]="false" (onSelect)="onSelectBranch($event)"></branch-modal> -->

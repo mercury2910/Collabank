@@ -1,0 +1,240 @@
+<div [@routerTransition]>
+    <appToolbar #appToolbar></appToolbar>
+    <div id="page-list-area">
+        <div class="m-subheader">
+            <div class="row align-items-center">
+                <div class="mr-auto col-auto">
+                    <a
+                        [routerLink]="rootPage()"
+                        class="m-subheader__title m-subheader__title--separator link-to-list-page home-page"
+                    >
+                        <span>{{ l("HomePage") }}</span>
+                    </a>
+                    <h3
+                        class="m-subheader__title m-subheader__title--separator"
+                    >
+                        <!-- Begin Title -->
+                        <span>{{ l("EmployeeCategory") }}</span>
+                        <!-- End Title -->
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div id="content" class="m-content">
+            <div class="m-portlet m-portlet--mobile">
+                <div class="m-portlet__body">
+                    <form
+                        class="horizontal-form filter-form"
+                        autocomplete="off"
+                    >
+                        <div class="m-form m-form--label-align-right">
+                            <div
+                                class="row align-items-center m--margin-bottom-30"
+                            >
+                                <!-- Begin Filter -->
+                                <!-- Mã nhân viên -->
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label>{{ l("EmployeeCode") }}</label>
+                                        <input
+                                            [(ngModel)]="
+                                                filterInput.employeeCode
+                                            "
+                                            name="employeeCode"
+                                            autoFocus
+                                            class="form-control m-input"
+                                            type="text"
+                                            placeholder="{{
+                                                l('EnterEmployeeCode')
+                                            }}"
+                                        />
+                                    </div>
+                                </div>
+                                <!-- Tên nhân viên -->
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label>{{ l("EmployeeName") }}</label>
+                                        <input
+                                            [(ngModel)]="
+                                                filterInput.employeeName
+                                            "
+                                            name="employeeName"
+                                            class="form-control m-input"
+                                            type="text"
+                                            placeholder="{{
+                                                l('EnterEmployeeName')
+                                            }}"
+                                        />
+                                    </div>
+                                </div>
+                                <!-- Trạng thái duyệt -->
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label>{{ l("AuthStatus") }}</label>
+                                        <all-code-select
+                                            name="authStatus"
+                                            [(ngModel)]="filterInput.authStatus"
+                                            [emptyText]="l('SelectAll')"
+                                            [cdName]="'AUTH_STATUS'"
+                                        >
+                                        </all-code-select>
+                                    </div>
+                                </div>
+
+                                <!-- End Filter -->
+                                <div style="display: none" class="col-md-12">
+                                    <div class="form-group">
+                                        <button
+                                            *ngIf="
+                                                appToolbar.buttonSearchEnable
+                                            "
+                                            class="btn btn-primary btn-search"
+                                            (click)="onSearch()"
+                                        >
+                                            {{ l("Search") }}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                    <div class="row align-items-center">
+                        <div
+                            class="primeng-datatable-container {{
+                                dataTable.isLoading
+                            }}"
+                        >
+                            <div class="spinner-border m-5" role="status">
+                                <span class="sr-only">Loading...</span>
+                            </div>
+                            <core-table
+                                #coreTable
+                                class="custom-table ui-table"
+                                (reloadPage)="search()"
+                            >
+                                <thead>
+                                    <tr>
+                                        <!-- Begin Table Column -->
+                                        <!-- STT -->
+                                        <th class="center">
+                                            <span style="width: 40px">{{
+                                                l("No")
+                                            }}</span>
+                                        </th>
+                                        <!-- Mã nhân viên -->
+                                        <th
+                                            style="width: 20%"
+                                            sortField="employeeCode"
+                                        >
+                                            <span style="width: 112px">{{
+                                                l("EmployeeCode")
+                                            }}</span>
+                                        </th>
+                                        <!-- Tên nhân viên -->
+                                        <th
+                                            style="width: 20%"
+                                            sortField="employeeName"
+                                        >
+                                            <span style="width: 135px">{{
+                                                l("EmployeeName")
+                                            }}</span>
+                                        </th>
+                                        <!-- Chức danh -->
+                                        <th
+                                            style="width: 20%"
+                                            sortField="title"
+                                        >
+                                            <span style="width: 135px">{{
+                                                l("Title")
+                                            }}</span>
+                                        </th>
+                                        <!-- Ghi chú -->
+                                        <th sortField="notes">
+                                            <span style="width: 150px">{{
+                                                l("Notes")
+                                            }}</span>
+                                        </th>
+                                        <!-- Hoạt động -->
+                                        <th sortField="recordStatus">
+                                            <span style="width: 150px">{{
+                                                l("IsActive")
+                                            }}</span>
+                                        </th>
+                                        <!-- Trạng thái duyệt -->
+                                        <th sortField="authStatus">
+                                            <span style="width: 150px">{{
+                                                l("AuthStatus")
+                                            }}</span>
+                                        </th>
+                                        <!-- End Table Column -->
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr
+                                        *ngFor="let record of dataTable.records"
+                                        class="selectable"
+                                        (dblclick)="onDblclick(record)"
+                                        (click)="selectRow($event, record)"
+                                    >
+                                        <!-- Begin Table Value -->
+                                        <!-- STT -->
+                                        <td class="center">
+                                            <span class="mo-header"></span
+                                            >{{
+                                                filterInputSearch.skipCount +
+                                                    dataTable.records.indexOf(
+                                                        record
+                                                    ) +
+                                                    1
+                                            }}
+                                        </td>
+                                        <!-- Mã nhân viên -->
+                                        <td>
+                                            <span class="mo-header"></span
+                                            >{{ record.employeeCode }}
+                                        </td>
+                                        <!-- Tên nhân viên -->
+                                        <td>
+                                            <span class="mo-header"></span
+                                            >{{ record.employeeName }}
+                                        </td>
+                                        <!-- Chức danh -->
+                                        <td>
+                                            <span class="mo-header"></span
+                                            >{{ record.title }}
+                                        </td>
+                                        <!-- Ghi chú -->
+                                        <td>
+                                            <span class="mo-header"></span
+                                            >{{ record.notes }}
+                                        </td>
+                                        <!-- Hoạt động -->
+                                        <td class="center">
+                                            <span class="mo-header"></span
+                                            >{{
+                                                record.recordStatus == 1
+                                                    ? l("IsActive")
+                                                    : l("NotActive")
+                                            }}
+                                        </td>
+                                        <!-- Trạng thái duyệt -->
+                                        <td class="center">
+                                            <span class="mo-header"></span
+                                            >{{
+                                                record.authStatus == "A"
+                                                    ? l("Approved")
+                                                    : l("NotApproved")
+                                            }}
+                                        </td>
+                                        <!-- End Table Value -->
+                                    </tr>
+                                </tbody>
+                            </core-table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

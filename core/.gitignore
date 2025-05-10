@@ -1,0 +1,14 @@
+/.vs/GSOFTcore.gAMSPro.Web/DesignTimeBuild
+/.vs/GSOFTcore.gAMSPro.Web/v16/Server/sqlite3
+/.vs
+bin
+obj
+packages
+/src/GSOFTcore.gAMSPro.Web.Host/wwwroot/EventLogger.txt
+/src/GSOFTcore.gAMSPro.Web.Host/wwwroot/upload_files
+/src/GSOFTcore.gAMSPro.Web.Host/App_Data
+/src/GSOFTcore.gAMSPro.Web.Host/appsettings.json
+/src/GSOFTcore.gAMSPro.Web.Host/appsettings.Production.json
+/src/GSOFTcore.gAMSPro.Web.Host/appsettings.Staging.json
+/src/GSOFTcore.gAMSPro.Web.Host/appsettings.Development.json
+/.env

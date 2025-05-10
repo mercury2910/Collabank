@@ -1,0 +1,9 @@
+﻿namespace GSOFTcore.gAMSPro.Authorization.Accounts.Dto
+{
+    public enum TenantAvailabilityState
+    {
+        Available = 1,
+        InActive,
+        NotFound
+    }
+}

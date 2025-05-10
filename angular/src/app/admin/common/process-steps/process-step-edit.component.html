@@ -1,0 +1,702 @@
+<div [@routerTransition]>
+    <appToolbar #appToolbar></appToolbar>
+    <div class="m-subheader">
+        <div class="row align-items-center">
+            <div class="mr-auto col-auto">
+                <!-- Begin Title -->
+                <a
+                    [routerLink]="rootPage()"
+                    class="m-subheader__title m-subheader__title--separator link-to-list-page home-page"
+                >
+                    <span>{{ l("HomePage") }}</span>
+                </a>
+                <h3
+                    (click)="goBack()"
+                    class="m-subheader__title m-subheader__title--separator link-to-list-page"
+                >
+                    <span>{{ l("ProcesStepCategory") }}</span>
+                </h3>
+                <span [ngSwitch]="editPageState" class="m-section__sub">
+                    <span *ngSwitchCase="EditPageState.add">{{
+                        l("Toolbar_Create")
+                    }}</span>
+                    <span *ngSwitchCase="EditPageState.edit">{{
+                        l("Toolbar_Update")
+                    }}</span>
+                    <span *ngSwitchCase="EditPageState.viewDetail">{{
+                        l("Toolbar_ViewDetail")
+                    }}</span>
+                </span>
+                <!-- End Title -->
+            </div>
+            <div class="col text-right mt-3 mt-md-0"></div>
+        </div>
+    </div>
+
+    <div id="content" class="m-content">
+        <div class="m-portlet m-portlet--mobile">
+            <div class="m-portlet__body">
+                <!-- Begin Form -->
+                <form
+                    #editForm="ngForm"
+                    id="editForm"
+                    novalidate
+                    (ngSubmit)="saveInput()"
+                    autocomplete="off"
+                >
+                    <div class="modal-body row">
+                        <div class="col-md-12 align-right">
+                            <div class="form-group">
+                                <auth-status-input-page
+                                    [authStatus]="inputModel.authStatus"
+                                ></auth-status-input-page>
+                            </div>
+                        </div>
+                        <!-- Mã bước -->
+                        <div class="col-md-4" style="padding-top: 5px">
+                            <div class="form-group required">
+                                <label>{{ l("StepCode") }}</label>
+                                <input
+                                    required
+                                    class="form-control"
+                                    [disabled]="disableInput"
+                                    type="text"
+                                    #stepCode="ngModel"
+                                    name="stepCode"
+                                    [(ngModel)]="inputModel.stepCode"
+                                    maxlength="200"
+                                    placeholder="{{ l('EnterStepCode') }}"
+                                />
+                                <div
+                                    class="error-message"
+                                    *ngIf="stepCode.invalid && isShowError"
+                                >
+                                    <span *ngIf="stepCode?.errors.required"
+                                        >{{ l("StepCode") }}
+                                        {{ l("ValidationRequired") }}</span
+                                    >
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12"></div>
+                        <!-- Tên bước -->
+                        <div class="col-md-4" style="padding-top: 5px">
+                            <div class="form-group required">
+                                <label>{{ l("StepName") }}</label>
+                                <input
+                                    required
+                                    class="form-control"
+                                    [disabled]="disableInput"
+                                    type="text"
+                                    #stepName="ngModel"
+                                    name="stepName"
+                                    [(ngModel)]="inputModel.stepName"
+                                    maxlength="200"
+                                    placeholder="{{ l('EnterStepName') }}"
+                                />
+                                <div
+                                    class="error-message"
+                                    *ngIf="stepName.invalid && isShowError"
+                                >
+                                    <span *ngIf="stepName?.errors.required"
+                                        >{{ l("StepName") }}
+                                        {{ l("ValidationRequired") }}</span
+                                    >
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12"></div>
+                        <!-- Trạng thái ban đầu -->
+                        <div class="col-md-4" style="padding-top: 5px">
+                            <div class="form-group required">
+                                <label>{{ l("InitialStatus") }}</label>
+                                <select2-custom
+                                    (onChangeSelect2)="
+                                        onChangeInitialStatus($event)
+                                    "
+                                    [disabled]="disableInput"
+                                    name="inputModel.initialStatusName"
+                                    #initialStatusName="ngModel"
+                                    [(ngModel)]="inputModel.initialStatusName"
+                                    [(list)]="statusItems"
+                                    [emptyText]="''"
+                                    [valueMember]="'statusName'"
+                                    [displayMember]="'statusName'"
+                                >
+                                </select2-custom>
+                                <div
+                                    class="error-message"
+                                    *ngIf="
+                                        !inputModel.initialStatusId &&
+                                        isShowError
+                                    "
+                                >
+                                    <span
+                                        >{{ l("InitialStatus") }}
+                                        {{ l("ValidationRequired") }}</span
+                                    >
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12"></div>
+                        <!-- Đính kèm hình ảnh -->
+                        <div class="col-md-4" style="padding-top: 5px">
+                            <div class="form-group outter-vertical-center">
+                                <div class="form-group inner-vertical-center">
+                                    <label
+                                        class="m-checkbox"
+                                        for="requiredImage"
+                                        >{{ l("RequiredImage") }}
+                                        <input
+                                            type="checkbox"
+                                            id="requiredImage"
+                                            #requiredImage
+                                            name="requiredImage"
+                                            [disabled]="disableInput"
+                                            [checked]="
+                                                inputModel.requiredImage == true
+                                            "
+                                            (change)="
+                                                inputModel.requiredImage =
+                                                    requiredImage.checked
+                                                        ? true
+                                                        : false
+                                            "
+                                        />
+                                        <span></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12"></div>
+                        <!-- Định vị vị trí -->
+                        <div class="col-md-4" style="padding-top: 5px">
+                            <div class="form-group outter-vertical-center">
+                                <div class="form-group inner-vertical-center">
+                                    <label
+                                        class="m-checkbox"
+                                        for="requiredPosition"
+                                        >{{ l("RequiredPosition") }}
+                                        <input
+                                            type="checkbox"
+                                            id="requiredPosition"
+                                            #requiredPosition
+                                            name="requiredPosition"
+                                            [disabled]="disableInput"
+                                            [(ngModel)]="
+                                                inputModel.requiredPosition
+                                            "
+                                            (ngModelChange)="
+                                                onRequiredPositionChange($event)
+                                            "
+                                        />
+                                        <span></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12"></div>
+                        <!-- Bán kính cho phép (m) -->
+                        <div
+                            class="col-md-4"
+                            style="padding-top: 5px"
+                            *ngIf="this.isShowRadius"
+                        >
+                            <div class="form-group required">
+                                <label>{{ l("AllowableRadius") }}</label>
+                                <input
+                                    required
+                                    class="form-control"
+                                    [disabled]="disableInput"
+                                    type="number"
+                                    #allowableRadius="ngModel"
+                                    name="allowableRadius"
+                                    [(ngModel)]="inputModel.allowableRadius"
+                                    maxlength="200"
+                                    style="text-align: left"
+                                    placeholder="Nhập bán kính"
+                                />
+                                <div
+                                    class="error-message"
+                                    *ngIf="
+                                        allowableRadius.invalid && isShowError
+                                    "
+                                >
+                                    <span
+                                        *ngIf="allowableRadius?.errors.required"
+                                        >{{ l("Radius") }}
+                                        {{ l("ValidationRequired") }}</span
+                                    >
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12"></div>
+                        <!-- Cam kết thời gian hoàn thành -->
+                        <div class="col-md-4" style="padding-top: 5px">
+                            <div class="form-group outter-vertical-center">
+                                <div class="form-group inner-vertical-center">
+                                    <label
+                                        class="m-checkbox"
+                                        for="requiredCommit"
+                                        >{{ l("RequiredCommit") }}
+                                        <input
+                                            type="checkbox"
+                                            id="requiredCommit"
+                                            #requiredCommit
+                                            name="requiredCommit"
+                                            [disabled]="disableInput"
+                                            [checked]="
+                                                inputModel.requiredCommit ==
+                                                true
+                                            "
+                                            (change)="
+                                                inputModel.requiredCommit =
+                                                    requiredCommit.checked
+                                                        ? true
+                                                        : false
+                                            "
+                                        />
+                                        <span></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12"></div>
+                        <!-- Hoạt động -->
+                        <div class="col-md-4" style="padding-top: 5px">
+                            <div class="form-group outter-vertical-center">
+                                <div class="form-group inner-vertical-center">
+                                    <label class="m-checkbox" for="recordStatus"
+                                        >{{ l("IsActive") }}
+                                        <input
+                                            type="checkbox"
+                                            id="recordStatus"
+                                            #recordStatus
+                                            name="recordStatus"
+                                            [disabled]="disableInput"
+                                            [checked]="
+                                                inputModel.recordStatus == '1'
+                                            "
+                                            (change)="
+                                                inputModel.recordStatus =
+                                                    recordStatus.checked
+                                                        ? '1'
+                                                        : '0'
+                                            "
+                                        />
+                                        <span></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12"></div>
+                        <!-- Ghi chú -->
+                        <div class="col-md-4" style="padding-top: 5px">
+                            <div class="form-group">
+                                <label>{{ l("Note") }}</label>
+                                <textarea
+                                    class="form-control"
+                                    [disabled]="disableInput"
+                                    type="text"
+                                    #notes="ngModel"
+                                    name="notes"
+                                    [(ngModel)]="inputModel.notes"
+                                    placeholder="{{ l('EnterContent') }}"
+                                ></textarea>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12" style="padding-top: 10px">
+                            <div class="row">
+                                <div class="col-md-4" style="margin-top: 10px">
+                                    <h3>{{ l("ActionAndStatus") }}</h3>
+                                </div>
+
+                                <div
+                                    class="col-md-1-5"
+                                    style="
+                                        display: flex;
+                                        align-items: center;
+                                        justify-content: right;
+                                    "
+                                    *ngIf="!this.disableInput"
+                                >
+                                    <button
+                                        class="btn btn-primary"
+                                        (click)="addProcess()"
+                                        type="button"
+                                        style="
+                                            padding: 10px 10px;
+                                            display: flex;
+                                            text-align: center;
+                                            text-decoration: none;
+                                            align-items: center;
+                                            justify-content: center;
+                                            height: 35px;
+                                            width: 35px;
+                                            cursor: pointer;
+                                        "
+                                    >
+                                        <i
+                                            class="pi pi-plus"
+                                            style="
+                                                display: inline-block;
+                                                padding-left: 15%;
+                                            "
+                                        ></i>
+                                        <!-- <span>{{l("Add")}}</span> -->
+                                    </button>
+                                </div>
+
+                                <div
+                                    class="col-md-1-5"
+                                    style="
+                                        display: flex;
+                                        align-items: center;
+                                        justify-content: left;
+                                        padding-left: 17.5px;
+                                    "
+                                    *ngIf="!this.disableInput"
+                                >
+                                    <button
+                                        class="btn btn-danger"
+                                        type="button"
+                                        (click)="deleteProcess()"
+                                        style="
+                                            padding: 10px 10px;
+                                            display: flex;
+                                            text-align: center;
+                                            text-decoration: none;
+                                            align-items: center;
+                                            justify-content: center;
+                                            height: 35px;
+                                            width: 35px;
+                                            cursor: pointer;
+                                        "
+                                    >
+                                        <i
+                                            class="pi pi-times"
+                                            style="
+                                                display: inline-block;
+                                                padding-left: 15%;
+                                            "
+                                        ></i>
+                                        <!-- <span>{{l("Add")}}</span> -->
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12"></div>
+
+                        <div
+                            class="row align-items-center"
+                            style="padding-left: 30px; padding-top: 5px"
+                            *ngIf="actionAndStatus?.length > 0"
+                        >
+                            <div
+                                class="error-message"
+                                *ngIf="checkProcessInvalid && isShowError"
+                            >
+                                <span
+                                    >{{ l("ValueOfActionAndStatus") }}
+                                    {{ l("ValidationRequired") }}</span
+                                >
+                            </div>
+
+                            <div
+                                class="error-message"
+                                *ngIf="checkProcessInput && isShowError"
+                            >
+                                <span
+                                    >{{ l("ValueOfActionAndStatus") }}
+                                    {{ l("NotOverlap") }}</span
+                                >
+                            </div>
+
+                            <div class="primeng-datatable-container">
+                                <div class="custom-table ui-table">
+                                    <div class="table-container">
+                                        <table #table id="{{ id }}">
+                                            <thead>
+                                                <tr>
+                                                    <!-- Begin Table Column -->
+                                                    <th class="center">
+                                                        <input
+                                                            type="checkbox"
+                                                            [(ngModel)]="
+                                                                allChecked
+                                                            "
+                                                            (ngModelChange)="
+                                                                onAllCheckedChange(
+                                                                    $event
+                                                                )
+                                                            "
+                                                            name="allChecked"
+                                                            [disabled]="
+                                                                disableInput
+                                                            "
+                                                        />
+                                                    </th>
+                                                    <!-- STT -->
+                                                    <th class="center">
+                                                        <span
+                                                            style="width: 40px"
+                                                            >{{ l("No") }}</span
+                                                        >
+                                                    </th>
+                                                    <!-- Tên trạng thái -->
+                                                    <th
+                                                        class="form-group required"
+                                                    >
+                                                        <span
+                                                            style="width: 175px"
+                                                            >{{
+                                                                l("StatusName")
+                                                            }}</span
+                                                        >
+                                                    </th>
+                                                    <!-- Hành động -->
+                                                    <th
+                                                        class="form-group required"
+                                                    >
+                                                        <span
+                                                            style="width: 175px"
+                                                            >{{
+                                                                l("Action")
+                                                            }}</span
+                                                        >
+                                                    </th>
+                                                    <!-- Trạng thái sau hành động -->
+                                                    <th
+                                                        class="form-group required"
+                                                    >
+                                                        <span
+                                                            style="width: 200px"
+                                                            >{{
+                                                                l("PostStatus")
+                                                            }}</span
+                                                        >
+                                                    </th>
+                                                    <!-- Xử lý hệ thống sau hành động -->
+                                                    <th
+                                                        class="form-group required"
+                                                    >
+                                                        <span
+                                                            style="width: 200px"
+                                                            >{{
+                                                                l("PostProcess")
+                                                            }}</span
+                                                        >
+                                                    </th>
+                                                </tr>
+                                            </thead>
+
+                                            <tbody>
+                                                <tr
+                                                    *ngFor="
+                                                        let process of actionAndStatus;
+                                                        let number = index;
+                                                        trackBy: trackByProcess
+                                                    "
+                                                    class="selectable"
+                                                >
+                                                    <!-- Begin Table Value -->
+                                                    <td class="center">
+                                                        <input
+                                                            type="checkbox"
+                                                            [(ngModel)]="
+                                                                checkeds[number]
+                                                            "
+                                                            name="checkeds[{{
+                                                                number
+                                                            }}].checked"
+                                                            [disabled]="
+                                                                disableInput
+                                                            "
+                                                        />
+                                                    </td>
+                                                    <!-- STT -->
+                                                    <td class="center">
+                                                        <span
+                                                            class="mo-header"
+                                                        ></span
+                                                        >{{ number + 1 }}
+                                                    </td>
+                                                    <!-- Tên trạng thái -->
+                                                    <td>
+                                                        <span
+                                                            class="mo-header"
+                                                        ></span>
+                                                        <select2-custom
+                                                            (onChangeSelect2)="
+                                                                onChangeStatus(
+                                                                    $event,
+                                                                    number
+                                                                )
+                                                            "
+                                                            [disabled]="
+                                                                disableInput
+                                                            "
+                                                            name="actionAndStatus[{{
+                                                                number
+                                                            }}].statusName"
+                                                            #statusName="ngModel"
+                                                            [(ngModel)]="
+                                                                actionAndStatus[
+                                                                    number
+                                                                ].statusName
+                                                            "
+                                                            [(list)]="
+                                                                statusItems
+                                                            "
+                                                            [emptyText]="''"
+                                                            [valueMember]="
+                                                                'statusName'
+                                                            "
+                                                            [displayMember]="
+                                                                'statusName'
+                                                            "
+                                                        >
+                                                        </select2-custom>
+                                                    </td>
+                                                    <!-- Hành động -->
+                                                    <td>
+                                                        <span
+                                                            class="mo-header"
+                                                        ></span>
+                                                        <select2-custom
+                                                            (onChangeSelect2)="
+                                                                onChangeAction(
+                                                                    $event,
+                                                                    number
+                                                                )
+                                                            "
+                                                            [disabled]="
+                                                                disableInput
+                                                            "
+                                                            name="actionAndStatus[{{
+                                                                number
+                                                            }}].actionName"
+                                                            #actionName="ngModel"
+                                                            [(ngModel)]="
+                                                                actionAndStatus[
+                                                                    number
+                                                                ].actionName
+                                                            "
+                                                            [(list)]="
+                                                                actionItems
+                                                            "
+                                                            [emptyText]="''"
+                                                            [valueMember]="
+                                                                'actionName'
+                                                            "
+                                                            [displayMember]="
+                                                                'actionName'
+                                                            "
+                                                        >
+                                                        </select2-custom>
+                                                    </td>
+
+                                                    <!-- Trạng thái sau hành động -->
+                                                    <td>
+                                                        <span
+                                                            class="mo-header"
+                                                        ></span>
+                                                        <select2-custom
+                                                            (onChangeSelect2)="
+                                                                onChangePostStatus(
+                                                                    $event,
+                                                                    number
+                                                                )
+                                                            "
+                                                            [disabled]="
+                                                                disableInput
+                                                            "
+                                                            name="actionAndStatus[{{
+                                                                number
+                                                            }}].postStatusName"
+                                                            #postStatusName="ngModel"
+                                                            [(ngModel)]="
+                                                                actionAndStatus[
+                                                                    number
+                                                                ].postStatusName
+                                                            "
+                                                            [(list)]="
+                                                                statusItems
+                                                            "
+                                                            [emptyText]="''"
+                                                            [valueMember]="
+                                                                'statusName'
+                                                            "
+                                                            [displayMember]="
+                                                                'statusName'
+                                                            "
+                                                        >
+                                                        </select2-custom>
+                                                    </td>
+
+                                                    <!-- Xử lý hệ thống sau hành động -->
+                                                    <td>
+                                                        <span
+                                                            class="mo-header"
+                                                        ></span>
+                                                        <select2-custom
+                                                            (onChangeSelect2)="
+                                                                onChangePostProcess(
+                                                                    $event,
+                                                                    number
+                                                                )
+                                                            "
+                                                            [disabled]="
+                                                                disableInput
+                                                            "
+                                                            name="actionAndStatus[{{
+                                                                number
+                                                            }}].postProcess"
+                                                            #action="ngModel"
+                                                            [(ngModel)]="
+                                                                actionAndStatus[
+                                                                    number
+                                                                ].postProcess
+                                                            "
+                                                            [(list)]="
+                                                                postProcessItems
+                                                            "
+                                                            [emptyText]="'---'"
+                                                            [valueMember]="'id'"
+                                                            [displayMember]="
+                                                                'processName'
+                                                            "
+                                                        >
+                                                        </select2-custom>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                            <span
+                                class="total-records-count"
+                                style="padding-top: 3px"
+                            >
+                                {{ l("TotalRecordsCount") }}
+                                {{ actionAndStatus.length }}
+                            </span>
+                        </div>
+                    </div>
+                </form>
+                <!-- Begin Form -->
+            </div>
+        </div>
+    </div>
+</div>

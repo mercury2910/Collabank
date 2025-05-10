@@ -1,0 +1,167 @@
+<popup-frame
+    [title]="labelTitle"
+    (onSearchEvent)="buttonSearch()"
+    (onSelectEvent)="accept()"
+    #popupFrame
+>
+    <form class="horizontal-form filter-form" autocomplete="off">
+        <div class="m-form m-form--label-align-right">
+            <div class="row align-items-center m--margin-bottom-30">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label>{{ l("LocationCode") }}</label>
+                        <input
+                            [(ngModel)]="filterInput.locationCode"
+                            name="locationCode"
+                            autoFocus
+                            class="form-control m-input"
+                            type="text"
+                        />
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label>{{ l("LocationName") }}</label>
+                        <input
+                            [(ngModel)]="filterInput.locationName"
+                            name="locationName"
+                            class="form-control m-input"
+                            type="text"
+                        />
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label>{{ l("Address") }}</label>
+                        <input
+                            [(ngModel)]="filterInput.address"
+                            name="locationName"
+                            class="form-control m-input"
+                            type="text"
+                        />
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label>{{ l("LocationType") }}</label>
+                        <select2-custom
+                            (onChangeSelect2)="onChangeLocationType($event)"
+                            name="locationType"
+                            [(ngModel)]="this.locationType"
+                            [(list)]="locationTypeItems"
+                            [emptyText]="l('SystemSuggest')"
+                            [valueMember]="'id'"
+                            [displayMember]="'locationTypeName'"
+                            [disabled]="disableInput"
+                        >
+                        </select2-custom>
+                    </div>
+                </div>
+                <!-- End Filter -->
+                <button hidden (click)="search()"></button>
+            </div>
+        </div>
+    </form>
+    <div class="row align-items-center">
+        <div
+            isLoading="dataTable.isLoading"
+            class="primeng-datatable-container"
+        >
+            <h5 class="popup-title col-md-12">{{ l("ListLocation") }}</h5>
+            <core-table
+                #coreTable
+                class="custom-table ui-table"
+                (reloadPage)="search()"
+            >
+                <thead>
+                    <tr>
+                        <!-- Begin Table Column -->
+                        <th class="center" *ngIf="multiple">
+                            <checkbox-control
+                                #checkAllElement
+                                (change)="
+                                    onCheckAll(
+                                        checkAllElement.inputRef.nativeElement
+                                    )
+                                "
+                                [checked]="checkAll"
+                            >
+                            </checkbox-control>
+                        </th>
+                        <!-- Thứ tự -->
+                        <th class="center">
+                            <span style="width: 40px">{{ l("No") }}</span>
+                        </th>
+                        <!-- Mã địa điểm -->
+                        <th class="center" style="width: 25%" sortField="title">
+                            <span style="width: 150px">{{
+                                l("LocationCode")
+                            }}</span>
+                        </th>
+                        <!-- Tên địa điểm -->
+                        <th class="center" style="width: 25%" sortField="title">
+                            <span style="width: 150px">{{
+                                l("LocationName")
+                            }}</span>
+                        </th>
+                        <!-- Địa chỉ -->
+                        <th class="center" style="width: 25%" sortField="title">
+                            <span style="width: 150px">{{ l("Address") }}</span>
+                        </th>
+                        <!-- Toạ độ -->
+                        <th class="center" style="width: 25%" sortField="title">
+                            <span style="width: 150px">{{
+                                l("Coordinates")
+                            }}</span>
+                        </th>
+                        <!-- End Table Column -->
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr
+                        *ngFor="let record of dataTable.records"
+                        class="selectable"
+                        (click)="selectRow($event, record)"
+                        (dblclick)="onDoubleClick(record)"
+                    >
+                        <!-- Begin Table Value -->
+                        <td class="center" *ngIf="multiple">
+                            <span class="mo-header"></span>
+                            <checkbox-control
+                                (onchange)="
+                                    setChecked($event.target.checked, record)
+                                "
+                                [checked]="record['isChecked']"
+                            ></checkbox-control>
+                        </td>
+                        <td class="center">
+                            <span class="mo-header"></span>
+                            {{
+                                filterInputSearch.skipCount +
+                                    dataTable.records.indexOf(record) +
+                                    1
+                            }}
+                        </td>
+                        <td class="center">
+                            <span class="mo-header"></span>
+                            {{ record.locationCode }}
+                        </td>
+                        <td class="center">
+                            <span class="mo-header"></span>
+                            {{ record.locationName }}
+                        </td>
+                        <td class="center">
+                            <span class="mo-header"></span>
+                            {{ record.address }}
+                        </td>
+                        <td class="center">
+                            <span class="mo-header"></span>
+                            {{ record.coordinates }}
+                        </td>
+                        <!-- End Table Value -->
+                    </tr>
+                </tbody>
+            </core-table>
+        </div>
+    </div>
+</popup-frame>

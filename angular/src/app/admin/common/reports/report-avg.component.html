@@ -1,0 +1,98 @@
+<div [@routerTransition]>
+    <!-- <appToolbar #appToolbar></appToolbar> -->
+    <div id="page-list-area">
+        <div class="m-subheader">
+            <div class="row align-items-center">
+                <div class="mr-auto col-auto">
+                    <a [routerLink]="rootPage()"
+                        class="m-subheader__title m-subheader__title--separator link-to-list-page home-page">
+                        <span>{{l("HomePage")}}</span>
+                    </a>
+                    <h3 class="m-subheader__title m-subheader__title--separator">
+                        <!-- Begin Title -->
+                        <span>{{l("Report_AVG")}}</span>
+                        <!-- End Title -->
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div id="content" class="m-content">
+            <div class="m-portlet m-portlet--mobile">
+                <div class="m-portlet__body">
+
+                    <form class="horizontal-form filter-form" autocomplete="off">
+                        <div class="m-form m-form--label-align-right">
+                            <div class="row align-items-center m--margin-bottom-30">
+                                <!-- Begin Filter -->
+
+                                <!-- Cụm TSĐB -->
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label>{{l("CollateralCluster")}}</label>
+                                        <select2-custom (onChangeSelect2)="onChangeCluster($event)" name="clusterId"
+                                            [(ngModel)]="this.clusterId" [(list)]="clusterItems"
+                                            [emptyText]="l('SelectAll')" [valueMember]="'id'"
+                                            [displayMember]="'clusterName'"></select2-custom>
+                                    </div>
+                                </div>
+
+                                <!-- Người thực hiện -->
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label>{{l("ExecUser")}}</label>
+                                        <select2-custom name="employeeId" [(ngModel)]="this.employeeId"
+                                            [(list)]="employeeItems" [emptyText]="l('SelectAll')" [valueMember]="'id'"
+                                            [displayMember]="'employeeName'"></select2-custom>
+                                    </div>
+                                </div>
+
+                                <!-- Từ ngày -->
+                                <div class="col-md-3">
+                                    <div class="form-group required">
+                                        <label>{{l("StartDate")}}</label>
+                                        <input type="date" id="start-date" name="start-date"
+                                            pattern="\d{1,2}/\d{1,2}/\d{4}" [(ngModel)]="execTimeMin"
+                                            placeholder="dd/MM/yyyy" class="form-control" required>
+
+                                        <div class="error-message" *ngIf="!execTimeMin && showError">
+                                            <span>
+                                                {{l("StartTime")}}
+                                                {{l("ValidationRequired")}}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Đến ngày -->
+                                <div class="col-md-3">
+                                    <div class="form-group required">
+                                        <label>{{l("EndDate")}}</label>
+                                        <input type="date" id="end-date" name="end-date" pattern="\d{1,2}/\d{1,2}/\d{4}"
+                                            [(ngModel)]="execTimeMax" placeholder="dd/MM/yyyy" class="form-control"
+                                            required>
+
+                                        <div class="error-message" *ngIf="!execTimeMin && showError">
+                                            <span>
+                                                {{l("EndTime")}}
+                                                {{l("ValidationRequired")}}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-12"></div>
+                                <!-- End Filter -->
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        <button class="btn btn-primary btn-search"
+                                            (click)="exportToExcel()">{{l('Search')}}</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>

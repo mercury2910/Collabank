@@ -1,0 +1,304 @@
+<div [@routerTransition]>
+    <!-- <appToolbar #appToolbar></appToolbar> -->
+    <div id="page-list-area">
+        <div class="m-subheader">
+            <div class="row align-items-center">
+                <div class="mr-auto col-auto">
+                    <a [routerLink]="rootPage()"
+                        class="m-subheader__title m-subheader__title--separator link-to-list-page home-page">
+                        <span>{{l("HomePage")}}</span>
+                    </a>
+                    <h3 class="m-subheader__title m-subheader__title--separator">
+                        <!-- Begin Title -->
+                        <span>Cài đặt thời gian làm việc</span>
+                        <!-- End Title -->
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div id="content" class="m-content">
+            <div class="m-portlet m-portlet--mobile">
+                <div class="m-portlet__body">
+
+                    <form class="horizontal-form filter-form" autocomplete="off">
+                        <div class="m-form m-form--label-align-right">
+                            <div class="row align-items-center m--margin-bottom-30">
+                                <!-- Begin Filter -->
+
+                                <!-- Cụm TSĐB -->
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label>Cụm TSĐB</label>
+                                        <select2-custom (onChangeSelect2)="onChangeCluster($event)" name="clusterId"
+                                            [(ngModel)]="this.clusterId" [(list)]="clusterItems"
+                                            [emptyText]="l('SelectAll')" [valueMember]="'id'"
+                                            [displayMember]="'clusterName'"></select2-custom>
+                                    </div>
+                                </div>
+
+                                <!-- Người thực hiện -->
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label>Người thực hiện</label>
+                                        <select2-custom name="employeeId" [(ngModel)]="this.employeeId"
+                                            [(list)]="employeeItems" [emptyText]="l('SelectAll')" [valueMember]="'id'"
+                                            [displayMember]="'employeeName'"></select2-custom>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-12"></div>
+                                <!-- Từ ngày -->
+                                <div class="col-md-3">
+                                    <div class="form-group required">
+                                        <label>Từ ngày</label>
+                                        <input type="date" id="start-date" name="start-date"
+                                            pattern="\d{1,2}/\d{1,2}/\d{4}" [(ngModel)]="execTimeMin"
+                                            placeholder="dd/MM/yyyy" class="form-control" required>
+
+                                        <div class="error-message" *ngIf="!execTimeMin && showError">
+                                            <span>
+                                                Thời gian đầu
+                                                {{l("ValidationRequired")}}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group required">
+                                        <label>Đến ngày</label>
+                                        <input type="date" id="end-date" name="end-date" pattern="\d{1,2}/\d{1,2}/\d{4}"
+                                            [(ngModel)]="execTimeMax" placeholder="dd/MM/yyyy" class="form-control"
+                                            required>
+
+                                        <div class="error-message" *ngIf="!execTimeMin && showError">
+                                            <span>
+                                                Thời gian cuối
+                                                {{l("ValidationRequired")}}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Đến ngày -->
+                                <div class="col-md-3">
+                                    <div class="form-group required">
+                                        <label>Từ ngày</label>
+                                        <input type="date" id="start-date" name="start-date"
+                                            pattern="\d{1,2}/\d{1,2}/\d{4}" [(ngModel)]="execTimeMin"
+                                            placeholder="dd/MM/yyyy" class="form-control" required>
+
+                                        <div class="error-message" *ngIf="!execTimeMin && showError">
+                                            <span>
+                                                Thời gian đầu
+                                                {{l("ValidationRequired")}}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group required">
+                                        <label>Đến ngày</label>
+                                        <input type="date" id="end-date" name="end-date" pattern="\d{1,2}/\d{1,2}/\d{4}"
+                                            [(ngModel)]="execTimeMax" placeholder="dd/MM/yyyy" class="form-control"
+                                            required>
+
+                                        <div class="error-message" *ngIf="!execTimeMin && showError">
+                                            <span>
+                                                Thời gian cuối
+                                                {{l("ValidationRequired")}}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-12"></div>
+                                <!-- End Filter -->
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        <button class="btn btn-primary btn-search"
+                                            (click)="exportToExcel()">{{l('Search')}}</button>
+                                    </div>
+                                </div>
+                                <!-- Update time -->
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        <button class="btn btn-primary btn-search"
+                                            (click)="exportToExcel()">{{l('Update')}}</button>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-12">
+                                    <div class="row">
+                                        <div class="col-md-3" style="margin-top: 10px;">
+                                            <h3>CÀI ĐẶT NGÀY NGHỈ</h3>
+                                        </div>
+        
+                                        <div class="col-md-1-5"
+                                            style="
+                                            display: flex;
+                                            align-items: center;
+                                            justify-content: right;"
+                                            *ngIf="!this.disableInput"
+                                        >
+                                            <button class="btn btn-primary"
+                                                (click)="addProcess()"
+                                                type="button"
+                                                style="padding: 10px 10px;
+                                                display: flex;
+                                                text-align: center;
+                                                text-decoration: none;
+                                                align-items: center;
+                                                justify-content: center;
+                                                height: 35px;
+                                                width: 35px;
+                                                cursor: pointer;"
+                                            >
+                                                <i 
+                                                    class="pi pi-plus"
+                                                    style="display: inline-block;
+                                                    padding-left: 15%;"
+                                                ></i>
+                                                <!-- <span>{{l("Add")}}</span> -->
+                                            </button>
+                                        </div>
+        
+                                        <div class="col-md-1-5" 
+                                            style="
+                                            display: flex;
+                                            align-items: center;
+                                            justify-content: left;
+                                            padding-left: 17.5px;"
+                                            *ngIf="!this.disableInput"
+                                        >
+                                            <button 
+                                                class="btn btn-danger"
+                                                type="button"
+                                                (click)="deleteProcess()"
+                                                style="padding: 10px 10px;
+                                                display: flex;
+                                                text-align: center;
+                                                text-decoration: none;
+                                                align-items: center;
+                                                justify-content: center;
+                                                height: 35px;
+                                                width: 35px;
+                                                cursor: pointer;" 
+                                            >
+                                                <i 
+                                                    class="pi pi-times"
+                                                    style="display: inline-block;
+                                                    padding-left: 15%;"
+                                                ></i>
+                                                <!-- <span>{{l("Add")}}</span> -->
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-12" *ngIf="processSteps.length > 0">
+                                    <div class="row align-items-center"
+                                        style="padding-left: 15px;
+                                        padding-top: 5px;"
+                                    >
+                                        <div class="error-message" *ngIf="checkProcessInvalid && isShowError" style="padding-bottom: 3px;">
+                                            <span>Bước xử lý
+                                                {{l("ValidationRequired")}}</span>
+                                        </div>
+                                        <div class="error-message" *ngIf="checkStepId" style="padding-bottom: 3px;">
+                                            <span>Bước xử lý không được trùng nhau</span>
+                                        </div>
+                                        <div class="primeng-datatable-container">
+                                            <div class="custom-table ui-table">
+                                                <div class="table-container">
+                                                    <table #table id="{{id}}"
+                                                    >
+                                                    <thead>
+                                                        <tr>
+                                                            <!-- Begin Table Column -->
+                                                            <th class="center">
+                                                                <input 
+                                                                    type="checkbox"
+                                                                    [(ngModel)]="allChecked"
+                                                                    (ngModelChange)="onAllCheckedChange($event)"
+                                                                    name="allChecked"
+                                                                    [disabled]="disableInput"
+                                                                >
+                                                            </th>
+                                                            <!-- STT -->
+                                                            <th class="center">
+                                                                <!-- <span style="width: 40px">{{l("No")}}</span> -->
+                                                                <span style="width: 40px">STT</span>
+                                                            </th>
+                                                            <!-- Tên bước xử lý -->
+                                                            <th 
+                                                            class="form-group required">
+                                                                <span style="width: 150px">Từ ngày</span>
+                                                            </th>
+                                                            <!-- Thời gian cam kết trong tỉnh -->
+                                                            <th 
+                                                            class="form-group required">
+                                                                <span style="width: 250px">Đến ngày</span>
+                                                            </th>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr 
+                                                            *ngFor="let process of processSteps; let number = index; trackBy: trackByProcess"
+                                                            class="selectable">
+                                                            <!-- Begin Table Value -->
+                                                            <td class="center">
+                                                                <input 
+                                                                    type="checkbox"
+                                                                    [(ngModel)]="checkeds[number]"
+                                                                    name="checkeds[{{number}}].checked"
+                                                                    [disabled]="disableInput"
+                                                                >
+                                                            </td>
+                                                            <!-- STT -->
+                                                            <td class="center"><span class="mo-header"></span>{{ number + 1 }}
+                                                            </td>
+                                                            <!-- Tên bước xử lý -->
+                                                            <td>
+                                                                <span class="mo-header"></span>
+                                                                <select2-custom 
+                                                                (onChangeSelect2)="onChangeStep($event, number)"
+                                                                [disabled]="disableInput" name="processSteps[{{number}}].stepName" #action="ngModel" [(ngModel)]="processSteps[number].stepName" [(list)]="stepItems" [emptyText]="''" [valueMember]="'stepName'" [displayMember]="'stepName'">
+                                                                </select2-custom>
+                                                            </td>
+                                                            <!-- Thời gian cam kết trong tỉnh -->
+                                                            <td>
+                                                                <span class="mo-header"></span>
+                                                                <input 
+                                                                    type="number"
+                                                                    class="form-control"
+                                                                    [(ngModel)]="processSteps[number].timeInProvince"
+                                                                    (input)="onChangeTimeInProvince($event, number)"
+                                                                    name="processSteps[{{number}}].timeInProvince"
+                                                                    [disabled]="disableInput || !checkRequiredCommit[number]"
+                                                                    style="text-align: left;" placeholder="Nhập thời gian"
+                                                                />
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <span class="total-records-count">
+                                            {{l('TotalRecordsCount')}} {{processSteps.length}}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <!-- Update day -->
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        <button class="btn btn-primary btn-search"
+                                            (click)="exportToExcel()">{{l('Update')}}</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>

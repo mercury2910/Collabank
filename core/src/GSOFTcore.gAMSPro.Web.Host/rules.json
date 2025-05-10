@@ -1,0 +1,31 @@
+[
+  {
+    "WorkflowName": "Xử lý sau hệ thống",
+    "Rules": [
+      {
+        "RuleName": "Cập nhật trạng thái",
+        "Expression": "matchingStepAction.PostProcess == \"---\""
+      },
+      {
+        "RuleName": "Chuyển bước",
+        "Expression": "matchingStepAction.PostProcess == \"Chuyển bước\""
+      },
+      {
+        "RuleName": "Thay đổi thông tin",
+        "Expression": "matchingStepAction.PostProcess == \"Thay đổi thông tin\""
+      },
+      {
+        "RuleName": "Kết thúc loại yêu cầu",
+        "Expression": "matchingStepAction.PostProcess == \"Kết thúc loại yêu cầu\""
+      },
+      {
+        "RuleName": "Kết thúc yêu cầu",
+        "Expression": "matchingStepAction.PostProcess == \"Kết thúc yêu cầu\""
+      },
+      {
+        "RuleName": "Điều phối lại",
+        "Expression": "matchingStepAction.PostProcess == \"Điều phối lại\""
+      }
+    ]
+  }
+]

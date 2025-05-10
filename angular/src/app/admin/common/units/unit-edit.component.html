@@ -1,0 +1,248 @@
+<div [@routerTransition]>
+    <appToolbar #appToolbar></appToolbar>
+    <div class="m-subheader">
+        <div class="row align-items-center">
+            <div class="mr-auto col-auto">
+                <!-- Begin Title -->
+                <a
+                    [routerLink]="rootPage()"
+                    class="m-subheader__title m-subheader__title--separator link-to-list-page home-page"
+                >
+                    <span>{{ l("HomePage") }}</span>
+                </a>
+                <h3
+                    (click)="goBack()"
+                    class="m-subheader__title m-subheader__title--separator link-to-list-page"
+                >
+                    <span>{{ l("UnitCategory") }}</span>
+                </h3>
+                <span [ngSwitch]="editPageState" class="m-section__sub">
+                    <span *ngSwitchCase="EditPageState.add">{{
+                        l("Toolbar_Create")
+                    }}</span>
+                    <span *ngSwitchCase="EditPageState.edit">{{
+                        l("Toolbar_Update")
+                    }}</span>
+                    <span *ngSwitchCase="EditPageState.viewDetail">{{
+                        l("Toolbar_ViewDetail")
+                    }}</span>
+                </span>
+                <!-- End Title -->
+            </div>
+            <div class="col text-right mt-3 mt-md-0"></div>
+        </div>
+    </div>
+
+    <div id="content" class="m-content">
+        <div class="m-portlet m-portlet--mobile">
+            <div class="m-portlet__body">
+                <!-- Begin Form -->
+                <form
+                    #editForm="ngForm"
+                    id="editForm"
+                    novalidate
+                    (ngSubmit)="saveInput()"
+                    autocomplete="off"
+                >
+                    <div class="modal-body row">
+                        <div class="col-md-12 align-right">
+                            <div class="form-group">
+                                <auth-status-input-page
+                                    [authStatus]="inputModel.authStatus"
+                                ></auth-status-input-page>
+                            </div>
+                        </div>
+                        <!-- Mã đơn vị -->
+                        <div class="col-md-3">
+                            <div class="form-group required">
+                                <label>{{ l("UnitCode") }}</label>
+                                <input
+                                    required
+                                    maxlength="15"
+                                    class="form-control"
+                                    [disabled]="disableInput"
+                                    type="text"
+                                    #unitCode="ngModel"
+                                    pattern="{{
+                                        s(
+                                            'gAMSProCore.CodeNumberRegexValidation'
+                                        )
+                                    }}"
+                                    name="unitCode"
+                                    [(ngModel)]="inputModel.unitCode"
+                                    placeholder="{{ l('EnterUnitCode') }}"
+                                />
+                                <div
+                                    class="error-message"
+                                    *ngIf="unitCode.invalid && isShowError"
+                                >
+                                    <span *ngIf="unitCode?.errors.required"
+                                        >{{ l("UnitCode") }}
+                                        {{ l("ValidationRequired") }}</span
+                                    >
+                                    <span *ngIf="unitCode?.errors.pattern"
+                                        >{{ l("UnitCode") }}
+                                        {{ l("Invalidation") }}</span
+                                    >
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12"></div>
+                        <!-- Tên đơn vị -->
+                        <div class="col-md-3">
+                            <div class="form-group required">
+                                <label>{{ l("UnitName") }}</label>
+                                <input
+                                    required
+                                    class="form-control"
+                                    [disabled]="disableInput"
+                                    type="text"
+                                    #unitName="ngModel"
+                                    name="unitName"
+                                    [(ngModel)]="inputModel.unitName"
+                                    maxlength="200"
+                                    placeholder="{{ l('EnterUnitName') }}"
+                                />
+                                <div
+                                    class="error-message"
+                                    *ngIf="unitName.invalid && isShowError"
+                                >
+                                    <span *ngIf="unitName?.errors.required"
+                                        >{{ l("UnitName") }}
+                                        {{ l("ValidationRequired") }}</span
+                                    >
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12"></div>
+                        <!-- Đia chỉ -->
+                        <div class="col-md-3">
+                            <div class="form-group required">
+                                <label>{{ l("Address") }}</label>
+                                <input
+                                    required
+                                    class="form-control"
+                                    [disabled]="disableInput"
+                                    type="text"
+                                    #address="ngModel"
+                                    name="address"
+                                    [(ngModel)]="inputModel.address"
+                                    placeholder="{{ l('EnterAddress') }}"
+                                />
+                                <div
+                                    class="error-message"
+                                    *ngIf="address.invalid && isShowError"
+                                >
+                                    <span *ngIf="address?.errors.required"
+                                        >{{ l("Address") }}
+                                        {{ l("ValidationRequired") }}</span
+                                    >
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12"></div>
+                        <!-- Tọa độ -->
+                        <div class="col-md-3">
+                            <div class="form-group required">
+                                <label>{{ l("Coordinates") }}</label>
+                                <input
+                                    required
+                                    class="form-control"
+                                    [disabled]="disableInput"
+                                    type="text"
+                                    #coordinates="ngModel"
+                                    name="coordinates"
+                                    [(ngModel)]="inputModel.coordinates"
+                                    maxlength="200"
+                                    placeholder="{{ l('EnterCoordinates') }}"
+                                />
+                                <div
+                                    class="error-message"
+                                    *ngIf="coordinates.invalid && isShowError"
+                                >
+                                    <span *ngIf="coordinates?.errors.required"
+                                        >{{ l("Coordinates") }}
+                                        {{ l("ValidationRequired") }}</span
+                                    >
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12"></div>
+                        <!-- Số điện thoại -->
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>{{ l("PhoneNumber") }}</label>
+                                <input
+                                    id="phoneNumber"
+                                    [disabled]="disableInput"
+                                    #phoneNumber="ngModel"
+                                    type="text"
+                                    name="phoneNumber"
+                                    class="form-control"
+                                    pattern="{{
+                                        s(
+                                            'gAMSProCore.PhoneNumberRegexValidation'
+                                        )
+                                    }}"
+                                    [(ngModel)]="inputModel.phoneNumber"
+                                    maxlength="24"
+                                    style="text-align: left"
+                                    placeholder="{{ l('EnterPhoneNumber') }}"
+                                />
+                            </div>
+                        </div>
+
+                        <div class="col-md-12"></div>
+                        <!-- Hoạt động -->
+                        <div class="col-md-3">
+                            <div class="form-group outter-vertical-center">
+                                <div class="form-group inner-vertical-center">
+                                    <label class="m-checkbox" for="recordStatus"
+                                        >{{ l("IsActive") }}
+                                        <input
+                                            type="checkbox"
+                                            [disabled]="disableInput"
+                                            id="recordStatus"
+                                            #recordStatus
+                                            name="recordStatus"
+                                            [checked]="
+                                                inputModel.recordStatus == '1'
+                                            "
+                                            (change)="
+                                                inputModel.recordStatus =
+                                                    recordStatus.checked
+                                                        ? '1'
+                                                        : '0'
+                                            "
+                                        />
+                                        <span></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12"></div>
+                        <!-- Ghi chú -->
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>{{ l("Note") }}</label>
+                                <textarea
+                                    class="form-control"
+                                    [disabled]="disableInput"
+                                    type="text"
+                                    #notes="ngModel"
+                                    name="notes"
+                                    [(ngModel)]="inputModel.notes"
+                                    placeholder="{{ l('EnterContent') }}"
+                                ></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                <!-- Begin Form -->
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,1682 @@
+<div [@routerTransition]>
+    <appToolbar #appToolbar></appToolbar>
+    <div class="m-subheader">
+        <div class="row align-items-center">
+            <div class="mr-auto col-auto">
+                <!-- Begin Title -->
+                <a
+                    [routerLink]="rootPage()"
+                    class="m-subheader__title m-subheader__title--separator link-to-list-page home-page"
+                >
+                    <span>{{ l("HomePage") }}</span>
+                </a>
+                <h3
+                    (click)="goBack()"
+                    class="m-subheader__title m-subheader__title--separator link-to-list-page"
+                >
+                    <span>{{ l("RequestCategory") }}</span>
+                </h3>
+                <span [ngSwitch]="editPageState" class="m-section__sub">
+                    <span *ngSwitchCase="EditPageState.add">{{
+                        l("Toolbar_Create")
+                    }}</span>
+                    <span *ngSwitchCase="EditPageState.edit">{{
+                        l("Toolbar_Update")
+                    }}</span>
+                    <span *ngSwitchCase="EditPageState.viewDetail">{{
+                        l("Toolbar_ViewDetail")
+                    }}</span>
+                </span>
+                <!-- End Title -->
+            </div>
+            <div class="col text-right mt-3 mt-md-0"></div>
+        </div>
+    </div>
+
+    <div id="content" class="m-content">
+        <div class="m-portlet m-portlet--mobile">
+            <div class="m-portlet__body">
+                <!-- Begin Form -->
+                <form
+                    #editForm="ngForm"
+                    id="editForm"
+                    novalidate
+                    (ngSubmit)="saveInput()"
+                    autocomplete="off"
+                >
+                    <div class="modal-body row" style="padding-bottom: 0px">
+                        <div class="col-md-12 align-right">
+                            <div class="form-group">
+                                <auth-status-2-input-page
+                                    [authStatus]="inputModel.authStatus"
+                                ></auth-status-2-input-page>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="row">
+                                <!-- Mã yêu cầu-->
+                                <div class="col-md-4">
+                                    <div class="form-group required">
+                                        <label>{{ l("RequestCode") }}</label>
+                                        <input
+                                            maxlength="15"
+                                            required
+                                            class="form-control"
+                                            type="text"
+                                            #reqCode="ngModel"
+                                            name="reqCode"
+                                            maxleght="15"
+                                            [disabled]="disableInput"
+                                            pattern="{{
+                                                s(
+                                                    'gAMSProCore.CodeNumberRegexValidation'
+                                                )
+                                            }}"
+                                            [(ngModel)]="inputModel.reqCode"
+                                            placeholder="{{
+                                                l('EnterRequestCode')
+                                            }}"
+                                        />
+                                        <div
+                                            class="error-message"
+                                            *ngIf="
+                                                reqCode.invalid && isShowError
+                                            "
+                                        >
+                                            <span
+                                                *ngIf="reqCode?.errors.required"
+                                                >{{ l("RequestCode") }}
+                                                {{
+                                                    l("ValidationRequired")
+                                                }}</span
+                                            >
+                                            <span
+                                                *ngIf="reqCode?.errors.pattern"
+                                                >{{ l("RequestCode") }}
+                                                {{ l("Invalidation") }}</span
+                                            >
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Thời gian nhận yêu cầu -->
+                                <div class="col-md-4">
+                                    <div class="form-group required">
+                                        <label>{{ l("ReceivingTime") }}</label>
+                                        <input
+                                            type="datetime-local"
+                                            id="receivingTime"
+                                            name="receivingTime"
+                                            class="form-control"
+                                            value="{{ receivingTimeString }}"
+                                            (change)="
+                                                onReceivingTimeChange($event)
+                                            "
+                                            [disabled]="disableInput"
+                                        />
+                                        <div
+                                            class="error-message"
+                                            *ngIf="
+                                                !inputModel.receivingTime &&
+                                                isShowError
+                                            "
+                                        >
+                                            <span
+                                                >{{ l("ReceivingTime") }}
+                                                {{
+                                                    l("ValidationRequired")
+                                                }}</span
+                                            >
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Đơn vị thực hiện yêu cầu -->
+                                <div class="col-md-4">
+                                    <div class="form-group required">
+                                        <label>{{
+                                            l("ExecRequestUnit")
+                                        }}</label>
+                                        <select2-custom
+                                            (onChangeSelect2)="
+                                                onChangeCluster($event)
+                                            "
+                                            [disabled]="disableInput"
+                                            name="execUnitId"
+                                            #execUnitId="ngModel"
+                                            [(ngModel)]="inputModel.execUnitId"
+                                            [(list)]="clusterItems"
+                                            [emptyText]="''"
+                                            [valueMember]="'id'"
+                                            [displayMember]="'clusterName'"
+                                        >
+                                        </select2-custom>
+
+                                        <div
+                                            class="error-message"
+                                            *ngIf="
+                                                !inputModel.execUnitId &&
+                                                isShowError
+                                            "
+                                        >
+                                            <span
+                                                >{{ l("ExecRequestUnit") }}
+                                                {{
+                                                    l("ValidationRequired")
+                                                }}</span
+                                            >
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Đơn vị yêu cầu -->
+                                <div class="col-md-4">
+                                    <div class="form-group required">
+                                        <label>{{ l("RequestUnit") }}</label>
+                                        <div
+                                            class="input-group"
+                                            style="
+                                                height: 70%;
+                                                padding-top: 0px;
+                                            "
+                                        >
+                                            <input
+                                                readonly="true"
+                                                class="form-control"
+                                                required
+                                                name="executeUnitName"
+                                                #executeUnitName="ngModel"
+                                                [(ngModel)]="
+                                                    inputModel.reqUnitName
+                                                "
+                                                [disabled]="disableInput"
+                                            />
+                                            <button
+                                                type="button"
+                                                class="btn btn-primary"
+                                                (click)="
+                                                    executeUnitModal.show()
+                                                "
+                                                style="height: 110%"
+                                                [disabled]="disableInput"
+                                            >
+                                                ...
+                                            </button>
+                                        </div>
+                                        <unit-modal
+                                            #executeUnitModal
+                                            [multiple]="true"
+                                            (onSelect)="
+                                                onSelectExecuteUnit($event)
+                                            "
+                                        >
+                                        </unit-modal>
+                                        <div
+                                            class="error-message"
+                                            *ngIf="
+                                                !inputModel.reqUnitId &&
+                                                isShowError
+                                            "
+                                        >
+                                            <span
+                                                >{{ l("RequestUnit") }}
+                                                {{
+                                                    l("ValidationRequired")
+                                                }}</span
+                                            >
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Nhân viên quản lý hồ sơ -->
+                                <div class="col-md-4">
+                                    <div class="form-group required">
+                                        <label>{{ l("RecordManager") }}</label>
+                                        <div
+                                            class="input-group"
+                                            style="
+                                                height: 70%;
+                                                padding-top: 0px;
+                                            "
+                                        >
+                                            <input
+                                                readonly="true"
+                                                class="form-control"
+                                                required
+                                                name="recordManagerId"
+                                                #executeUnitName="ngModel"
+                                                [(ngModel)]="
+                                                    inputModel.recordManagerName
+                                                "
+                                                [disabled]="disableInput"
+                                            />
+                                            <button
+                                                type="button"
+                                                class="btn btn-primary"
+                                                (click)="employeeModal.show()"
+                                                style="height: 110%"
+                                                [disabled]="disableInput"
+                                            >
+                                                ...
+                                            </button>
+                                        </div>
+                                        <employee-modal
+                                            #employeeModal
+                                            [multiple]="true"
+                                            (onSelect)="
+                                                onSelectEmployee($event)
+                                            "
+                                        >
+                                        </employee-modal>
+                                        <div
+                                            class="error-message"
+                                            *ngIf="
+                                                !inputModel.recordManagerId &&
+                                                isShowError
+                                            "
+                                        >
+                                            <span
+                                                >{{ l("RecordManager") }}
+                                                {{
+                                                    l("ValidationRequired")
+                                                }}</span
+                                            >
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Vùng thực hiện -->
+                                <div class="col-md-4">
+                                    <div class="form-group required">
+                                        <label>{{ l("ExecArea") }}</label>
+                                        <select2-custom
+                                            [disabled]="disableInput"
+                                            name="execArea"
+                                            #execArea="ngModel"
+                                            [(ngModel)]="inputModel.execArea"
+                                            [(list)]="execAreaItems"
+                                            [emptyText]="''"
+                                            [valueMember]="'id'"
+                                            [displayMember]="'areaName'"
+                                        >
+                                        </select2-custom>
+                                        <div
+                                            class="error-message"
+                                            *ngIf="
+                                                !inputModel.execArea &&
+                                                isShowError
+                                            "
+                                        >
+                                            <span
+                                                >{{ l("ExecArea") }}
+                                                {{
+                                                    l("ValidationRequired")
+                                                }}</span
+                                            >
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-8">
+                                    <div class="form-group">
+                                        <label>{{ l("AttachedFile") }}</label>
+                                        <div
+                                            class="file-input-group file-group"
+                                        >
+                                            <input
+                                                #control1
+                                                readonly="readonly"
+                                                type="text"
+                                                class="form-control"
+                                                [disabled]="
+                                                    !inputModel.attachedFileId
+                                                "
+                                                [(ngModel)]="
+                                                    inputModel.attachedFileId
+                                                "
+                                                name="inputModel.attachedFileId"
+                                                style="cursor: pointer"
+                                                (click)="downloadFile()"
+                                            />
+
+                                            <button
+                                                style="margin-left: 0px"
+                                                type="button"
+                                                class="btn btn-primary"
+                                                [disabled]="disableInput"
+                                                (click)="importFileFromServer()"
+                                            >
+                                                {{ l("ChooseFile") }}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- THÔNG TIN KHÁCH HÀNG -->
+                                <div class="col-md-12" style="margin-top: 10px">
+                                    <h3>{{ l("CustomerInfo") }}</h3>
+                                </div>
+
+                                <!-- Tên khách hàng -->
+                                <div class="col-md-4">
+                                    <div class="form-group required">
+                                        <label>{{ l("CustomerName") }}</label>
+                                        <input
+                                            required
+                                            class="form-control m-input"
+                                            [disabled]="disableInput"
+                                            type="text"
+                                            #customer="ngModel"
+                                            name="customer"
+                                            [(ngModel)]="inputModel.customer"
+                                            maxlength="200"
+                                            placeholder="{{
+                                                l('EnterCustomerName')
+                                            }}"
+                                        />
+                                        <div
+                                            class="error-message"
+                                            *ngIf="
+                                                customer.invalid && isShowError
+                                            "
+                                        >
+                                            <span
+                                                *ngIf="
+                                                    customer?.errors.required
+                                                "
+                                                >{{ l("CustomerName") }}
+                                                {{
+                                                    l("ValidationRequired")
+                                                }}</span
+                                            >
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Số điện thoại khách hàng -->
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="PhoneNumber">{{
+                                            l("CustomerPhone")
+                                        }}</label>
+                                        <input
+                                            id="PhoneNumber"
+                                            [disabled]="disableInput"
+                                            #phoneNumber="ngModel"
+                                            type="text"
+                                            name="PhoneNumber"
+                                            class="form-control"
+                                            pattern="{{
+                                                s(
+                                                    'gAMSProCore.PhoneNumberRegexValidation'
+                                                )
+                                            }}"
+                                            [(ngModel)]="inputModel.phoneNumber"
+                                            maxlength="24"
+                                            placeholder="{{
+                                                l('EnterPhoneNumber')
+                                            }}"
+                                        />
+                                    </div>
+                                </div>
+
+                                <!-- Thông tin tài sản đảm bảo -->
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="collateral">{{
+                                            l("CollateralInfo")
+                                        }}</label>
+                                        <input
+                                            id="collateral"
+                                            [disabled]="disableInput"
+                                            #collateral="ngModel"
+                                            type="text"
+                                            name="collateral"
+                                            class="form-control"
+                                            [(ngModel)]="inputModel.collateral"
+                                            height="300px"
+                                            placeholder="{{
+                                                l('EnterCollateralInfo')
+                                            }}"
+                                        />
+                                    </div>
+                                </div>
+
+                                <div class="col-md-8">
+                                    <div class="form-group">
+                                        <label>{{ l("Note") }}</label>
+                                        <textarea
+                                            class="form-control"
+                                            [disabled]="disableInput"
+                                            type="text"
+                                            #notes="ngModel"
+                                            name="notes"
+                                            [(ngModel)]="inputModel.notes"
+                                            placeholder="{{
+                                                l('EnterContent')
+                                            }}"
+                                        ></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <div class="row">
+                                <div class="col-md-3" style="margin-top: 10px">
+                                    <h3>{{ l("ImplementProcess") }}</h3>
+                                </div>
+
+                                <div
+                                    class="col-md-1-5"
+                                    style="
+                                        display: flex;
+                                        align-items: center;
+                                        justify-content: right;
+                                    "
+                                    *ngIf="showAddProcess"
+                                >
+                                    <button
+                                        class="btn btn-primary"
+                                        (click)="addProcess()"
+                                        type="button"
+                                        style="
+                                            padding: 10px 10px;
+                                            display: flex;
+                                            text-align: center;
+                                            text-decoration: none;
+                                            align-items: center;
+                                            justify-content: center;
+                                            height: 35px;
+                                            width: 35px;
+                                        "
+                                    >
+                                        <i
+                                            class="pi pi-plus"
+                                            style="
+                                                display: inline-block;
+                                                padding-left: 15%;
+                                            "
+                                        ></i>
+                                        <!-- <span>{{l("Add")}}</span> -->
+                                    </button>
+                                </div>
+
+                                <div
+                                    class="col-md-1-5"
+                                    style="
+                                        display: flex;
+                                        align-items: center;
+                                        justify-content: left;
+                                        padding-left: 7.5px;
+                                    "
+                                >
+                                    <button
+                                        class="btn btn-danger"
+                                        type="button"
+                                        (click)="deleteProcess()"
+                                        style="
+                                            padding: 10px 10px;
+                                            display: flex;
+                                            text-align: center;
+                                            text-decoration: none;
+                                            align-items: center;
+                                            justify-content: center;
+                                            height: 35px;
+                                            width: 35px;
+                                        "
+                                    >
+                                        <i
+                                            class="pi pi-times"
+                                            style="
+                                                display: inline-block;
+                                                padding-left: 15%;
+                                            "
+                                        ></i>
+                                        <!-- <span>{{l("Add")}}</span> -->
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div
+                            class="col-md-12"
+                            *ngIf="processes && processes.length > 0"
+                        >
+                            <div
+                                class="row align-items-center"
+                                style="padding: 5px 15px"
+                            >
+                                <div
+                                    class="error-message"
+                                    *ngIf="checkProcessInvalid && isShowError"
+                                    style="padding-bottom: 3px"
+                                >
+                                    <span
+                                        >{{ l("RequestTypeOfProcesss") }}
+                                        {{ l("ValidationRequired") }}</span
+                                    >
+                                </div>
+                                <div
+                                    class="error-message"
+                                    *ngIf="isShowErrorTime"
+                                    style="padding-bottom: 3px"
+                                >
+                                    <span>{{ l("TimeInvalid") }}</span>
+                                </div>
+                                <div class="primeng-datatable-container">
+                                    <div class="custom-table ui-table">
+                                        <div class="table-container">
+                                            <table #table id="{{ id }}">
+                                                <thead>
+                                                    <tr>
+                                                        <!-- Begin Table Column -->
+                                                        <th class="center">
+                                                            <input
+                                                                type="checkbox"
+                                                                [(ngModel)]="
+                                                                    allChecked
+                                                                "
+                                                                (ngModelChange)="
+                                                                    onAllCheckedChange(
+                                                                        $event
+                                                                    )
+                                                                "
+                                                                name="allChecked"
+                                                            />
+                                                        </th>
+                                                        <!-- STT -->
+                                                        <th class="center">
+                                                            <span
+                                                                style="
+                                                                    width: 40px;
+                                                                "
+                                                                >{{
+                                                                    l("No")
+                                                                }}</span
+                                                            >
+                                                        </th>
+                                                        <!-- Trạng thái điều phối -->
+                                                        <th class="form-group">
+                                                            <span
+                                                                style="
+                                                                    width: 17.5px;
+                                                                "
+                                                            ></span>
+                                                        </th>
+                                                        <!-- Loại yêu cầu -->
+                                                        <th
+                                                            class="form-group required"
+                                                        >
+                                                            <span
+                                                                style="
+                                                                    width: 250px;
+                                                                "
+                                                                >{{
+                                                                    l(
+                                                                        "RequestType"
+                                                                    )
+                                                                }}</span
+                                                            >
+                                                        </th>
+                                                        <!-- Trạng thái -->
+                                                        <th class="form-group">
+                                                            <span
+                                                                style="
+                                                                    width: 250px;
+                                                                "
+                                                                >{{
+                                                                    l("Status")
+                                                                }}</span
+                                                            >
+                                                        </th>
+                                                        <!-- Đơn vị thực hiện -->
+                                                        <th class="form-group">
+                                                            <span
+                                                                style="
+                                                                    width: 300px;
+                                                                "
+                                                                >{{
+                                                                    l(
+                                                                        "ExecUnit"
+                                                                    )
+                                                                }}</span
+                                                            >
+                                                        </th>
+                                                        <!-- Người thực hiện -->
+                                                        <th class="form-group">
+                                                            <span
+                                                                style="
+                                                                    width: 250px;
+                                                                "
+                                                                >{{
+                                                                    l(
+                                                                        "ExecUser"
+                                                                    )
+                                                                }}</span
+                                                            >
+                                                        </th>
+
+                                                        <!-- Địa điểm -->
+                                                        <th class="form-group">
+                                                            <span
+                                                                style="
+                                                                    width: 250px;
+                                                                "
+                                                                >{{
+                                                                    l(
+                                                                        "Location"
+                                                                    )
+                                                                }}</span
+                                                            >
+                                                        </th>
+                                                        <!-- Địa chỉ -->
+                                                        <th class="form-group">
+                                                            <span
+                                                                style="
+                                                                    width: 250px;
+                                                                "
+                                                                >{{
+                                                                    l("Address")
+                                                                }}</span
+                                                            >
+                                                        </th>
+                                                        <!-- Thời gian thực hiện -->
+                                                        <th class="form-group">
+                                                            <span
+                                                                style="
+                                                                    width: 200px;
+                                                                "
+                                                                >{{
+                                                                    l(
+                                                                        "ExecTime"
+                                                                    )
+                                                                }}</span
+                                                            >
+                                                        </th>
+                                                        <!-- Thời gian yêu cầu hoàn thành -->
+                                                        <th class="form-group">
+                                                            <span
+                                                                style="
+                                                                    width: 200px;
+                                                                "
+                                                                >{{
+                                                                    l(
+                                                                        "RequiredCompletionTime"
+                                                                    )
+                                                                }}</span
+                                                            >
+                                                        </th>
+                                                        <!-- Bước xử lý hiện tại -->
+                                                        <th class="form-group">
+                                                            <span
+                                                                style="
+                                                                    width: 250px;
+                                                                "
+                                                                >{{
+                                                                    l(
+                                                                        "ProgressName"
+                                                                    )
+                                                                }}</span
+                                                            >
+                                                        </th>
+                                                        <!-- Lý do -->
+                                                        <th class="form-group">
+                                                            <span
+                                                                style="
+                                                                    width: 200px;
+                                                                "
+                                                                >{{
+                                                                    l("Reason")
+                                                                }}</span
+                                                            >
+                                                        </th>
+                                                        <!-- Mô tả lý do-->
+                                                        <th class="form-group">
+                                                            <span
+                                                                style="
+                                                                    width: 300px;
+                                                                "
+                                                                >{{
+                                                                    l(
+                                                                        "ReasonContent"
+                                                                    )
+                                                                }}</span
+                                                            >
+                                                        </th>
+                                                        <!-- Hành động -->
+                                                        <th class="form-group">
+                                                            <span
+                                                                style="
+                                                                    width: 200px;
+                                                                "
+                                                                >{{
+                                                                    l("Action")
+                                                                }}</span
+                                                            >
+                                                        </th>
+                                                    </tr>
+                                                </thead>
+
+                                                <tbody>
+                                                    <tr
+                                                        *ngFor="
+                                                            let process of processes;
+                                                            let number = index;
+                                                            trackBy: trackByProcess
+                                                        "
+                                                        class="selectable"
+                                                    >
+                                                        <!-- Begin Table Value -->
+                                                        <td class="center">
+                                                            <input
+                                                                type="checkbox"
+                                                                name="checkeds[{{
+                                                                    number
+                                                                }}]"
+                                                                [checked]="
+                                                                    checkeds[
+                                                                        number
+                                                                    ]
+                                                                "
+                                                                (change)="
+                                                                    onCheckedChange(
+                                                                        $event,
+                                                                        number
+                                                                    )
+                                                                "
+                                                            />
+                                                        </td>
+                                                        <!-- STT -->
+                                                        <td class="center">
+                                                            <span
+                                                                class="mo-header"
+                                                            ></span
+                                                            >{{ number + 1 }}
+                                                        </td>
+                                                        <!-- Trạng thái điều phối -->
+                                                        <td class="center">
+                                                            <span
+                                                                class="mo-header"
+                                                            ></span>
+                                                            <i
+                                                                class="pi pi-times"
+                                                                [style.color]="
+                                                                    getStatusInfo(
+                                                                        statusBoxList[
+                                                                            number
+                                                                        ]
+                                                                    ).color
+                                                                "
+                                                                [style.backgroundColor]="
+                                                                    getStatusInfo(
+                                                                        statusBoxList[
+                                                                            number
+                                                                        ]
+                                                                    ).color
+                                                                "
+                                                                [style.fontSize.px]="
+                                                                    15
+                                                                "
+                                                                [title]="
+                                                                    getStatusInfo(
+                                                                        statusBoxList[
+                                                                            number
+                                                                        ]
+                                                                    ).title
+                                                                "
+                                                            >
+                                                            </i>
+                                                            <!-- Loại yêu cầu -->
+                                                        </td>
+
+                                                        <td
+                                                            class="align-items-center justify-content-center"
+                                                        >
+                                                            <span
+                                                                class="mo-header"
+                                                            ></span>
+                                                            <p
+                                                                class="text-center m-0"
+                                                            >
+                                                                {{
+                                                                    getReqTypeName(
+                                                                        processes[
+                                                                            number
+                                                                        ]
+                                                                            .reqTypeId
+                                                                    )
+                                                                }}
+                                                            </p>
+                                                        </td>
+                                                        <!-- Trạng thái -->
+                                                        <td
+                                                            class="align-items-center justify-content-center"
+                                                        >
+                                                            <span
+                                                                class="mo-header"
+                                                            ></span>
+                                                            <p
+                                                                class="text-center m-0"
+                                                            >
+                                                                {{
+                                                                    processes[
+                                                                        number
+                                                                    ].statusName
+                                                                }}
+                                                            </p>
+                                                        </td>
+                                                        <!-- Đơn vị thực hiện -->
+                                                        <td
+                                                            class="align-items-center justify-content-center"
+                                                        >
+                                                            <span
+                                                                class="mo-header"
+                                                            ></span>
+                                                            <p
+                                                                class="text-center m-0"
+                                                            >
+                                                                {{
+                                                                    processes[
+                                                                        number
+                                                                    ]
+                                                                        .execUnitName
+                                                                }}
+                                                            </p>
+                                                        </td>
+                                                        <!-- Người thực hiện -->
+                                                        <td
+                                                            class="align-items-center justify-content-center"
+                                                        >
+                                                            <span
+                                                                class="mo-header"
+                                                            ></span>
+                                                            <p
+                                                                class="text-center m-0"
+                                                            >
+                                                                {{
+                                                                    getEmployeeName(
+                                                                        processes[
+                                                                            number
+                                                                        ]
+                                                                            .execEmployeeId,
+                                                                        execEmployeeArray[
+                                                                            number
+                                                                        ]
+                                                                    )
+                                                                }}
+                                                            </p>
+                                                        </td>
+                                                        <!-- Địa điểm -->
+                                                        <td
+                                                            class="align-items-center justify-content-center"
+                                                        >
+                                                            <span
+                                                                class="mo-header"
+                                                            ></span>
+                                                            <p
+                                                                class="text-center m-0"
+                                                            >
+                                                                {{
+                                                                    getLocationName(
+                                                                        processes[
+                                                                            number
+                                                                        ]
+                                                                            .locationId
+                                                                    )
+                                                                }}
+                                                            </p>
+                                                        </td>
+                                                        <!-- Địa chỉ -->
+                                                        <td
+                                                            class="align-items-center justify-content-center"
+                                                        >
+                                                            <span
+                                                                class="mo-header"
+                                                            ></span>
+                                                            <p
+                                                                class="text-center m-0 overflow-text"
+                                                            >
+                                                                {{
+                                                                    processes[
+                                                                        number
+                                                                    ].address
+                                                                }}
+                                                            </p>
+                                                        </td>
+                                                        <!-- Thời gian thực hiện -->
+                                                        <td
+                                                            class="align-items-center justify-content-center"
+                                                        >
+                                                            <span
+                                                                class="mo-header"
+                                                            ></span>
+                                                            <p
+                                                                class="text-center m-0"
+                                                            >
+                                                                {{
+                                                                    execTime[
+                                                                        number
+                                                                    ]
+                                                                        | date
+                                                                            : "short"
+                                                                }}
+                                                            </p>
+                                                        </td>
+
+                                                        <!-- Thời gian yêu cầu hoàn thành -->
+                                                        <td
+                                                            class="align-items-center justify-content-center"
+                                                        >
+                                                            <span
+                                                                class="mo-header"
+                                                            ></span>
+                                                            <p
+                                                                class="text-center m-0"
+                                                            >
+                                                                {{
+                                                                    requiredTime[
+                                                                        number
+                                                                    ]
+                                                                        | date
+                                                                            : "short"
+                                                                }}
+                                                            </p>
+                                                        </td>
+
+                                                        <!-- Bước xử lý hiện tại -->
+                                                        <td
+                                                            class="align-items-center justify-content-center"
+                                                        >
+                                                            <span
+                                                                class="mo-header"
+                                                            ></span>
+                                                            <p
+                                                                class="text-center m-0"
+                                                            >
+                                                                {{
+                                                                    processes[
+                                                                        number
+                                                                    ]
+                                                                        .progressName
+                                                                }}
+                                                            </p>
+                                                        </td>
+
+                                                        <!-- Lý do -->
+                                                        <td
+                                                            class="align-items-center justify-content-center"
+                                                        >
+                                                            <span
+                                                                class="mo-header"
+                                                            ></span>
+                                                            <p
+                                                                class="text-center m-0"
+                                                            >
+                                                                {{
+                                                                    processes[
+                                                                        number
+                                                                    ].reasonName
+                                                                }}
+                                                            </p>
+                                                        </td>
+
+                                                        <!-- Mô tả lý do-->
+                                                        <td
+                                                            class="align-items-center justify-content-center"
+                                                        >
+                                                            <span
+                                                                class="mo-header"
+                                                            ></span>
+                                                            <p
+                                                                class="text-center m-0 overflow-text"
+                                                            >
+                                                                {{
+                                                                    processes[
+                                                                        number
+                                                                    ]
+                                                                        .reasonContent
+                                                                }}
+                                                            </p>
+                                                        </td>
+                                                        <!-- Hành động -->
+                                                        <td class="center">
+                                                            <span
+                                                                class="mo-header"
+                                                            ></span>
+                                                            <div
+                                                                style="
+                                                                    display: flex;
+                                                                    align-items: center;
+                                                                    justify-content: center;
+                                                                    padding-left: 0px;
+                                                                "
+                                                                *ngIf="
+                                                                    showActionList[
+                                                                        number
+                                                                    ]
+                                                                "
+                                                            >
+                                                                <button
+                                                                    class="btn btn-primary"
+                                                                    type="button"
+                                                                    (click)="
+                                                                        actionModal.show()
+                                                                    "
+                                                                    style="
+                                                                        padding: 10px
+                                                                            10px;
+                                                                        display: flex;
+                                                                        text-align: center;
+                                                                        text-decoration: none;
+                                                                        align-items: center;
+                                                                        justify-content: center;
+                                                                    "
+                                                                >
+                                                                    <span
+                                                                        style="
+                                                                            padding: 0px
+                                                                                5px;
+                                                                        "
+                                                                        *ngIf="
+                                                                            actionList[
+                                                                                number
+                                                                            ] !=
+                                                                            ''
+                                                                        "
+                                                                        >{{
+                                                                            actionList[
+                                                                                number
+                                                                            ]
+                                                                        }}</span
+                                                                    >
+
+                                                                    <span
+                                                                        *ngIf="
+                                                                            actionList[
+                                                                                number
+                                                                            ] ==
+                                                                            ''
+                                                                        "
+                                                                        style="
+                                                                            padding: 0px
+                                                                                5px;
+                                                                        "
+                                                                        >{{
+                                                                            l(
+                                                                                "Action"
+                                                                            )
+                                                                        }}</span
+                                                                    >
+                                                                </button>
+                                                            </div>
+
+                                                            <div
+                                                                *ngIf="
+                                                                    !showActionList[
+                                                                        number
+                                                                    ]
+                                                                "
+                                                            >
+                                                                {{
+                                                                    actionList[
+                                                                        number
+                                                                    ]
+                                                                }}
+                                                            </div>
+
+                                                            <action-modal
+                                                                #actionModal
+                                                                [processId]="
+                                                                    processes[
+                                                                        number
+                                                                    ].id
+                                                                "
+                                                                (onSelect)="
+                                                                    onSelectActionRow(
+                                                                        $event,
+                                                                        number
+                                                                    )
+                                                                "
+                                                            >
+                                                            </action-modal>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                                <span class="total-records-count">
+                                    {{ l("TotalRecordsCount") }}
+                                    {{ processes.length }}
+                                </span>
+
+                                <div
+                                    class="col-md-12"
+                                    style="padding-top: 10px"
+                                >
+                                    <div class="row">
+                                        <div
+                                            class="col-md-1"
+                                            style="
+                                                display: flex;
+                                                align-items: center;
+                                                justify-content: left;
+                                                padding-left: 0%;
+                                                margin-right: 25px;
+                                            "
+                                            *ngIf="
+                                                showDistribute || disableInput
+                                            "
+                                        >
+                                            <button
+                                                class="btn btn-primary"
+                                                (click)="distributeProcess()"
+                                                type="button"
+                                                style="
+                                                    padding: 10px 10px;
+                                                    display: flex;
+                                                    text-align: center;
+                                                    text-decoration: none;
+                                                    align-items: center;
+                                                    justify-content: center;
+                                                    color: white;
+                                                    background-color: #8dcbb1;
+                                                    border-color: #8dcbb1;
+                                                    width: 85px;
+                                                "
+                                            >
+                                                <span style="padding: 0px 5px"
+                                                    >{{ l("Distribute") }}</span
+                                                >
+                                            </button>
+                                        </div>
+
+                                        <!-- <div class="col-md-1" 
+                                            style="
+                                            display: flex;
+                                            align-items: center;
+                                            justify-content: left;
+                                            padding-left: 0px;"
+                                            *ngIf="showAction && disableInput"
+                                        >
+                                            <button 
+                                                class="btn btn-primary"
+                                                type="button"
+                                                (click)="actionModal.show()"
+                                                style="padding: 10px 10px;
+                                                display: flex;
+                                                text-align: center;
+                                                text-decoration: none;
+                                                align-items: center;
+                                                justify-content: center;
+                                                width: 85px;" 
+                                            >
+                                                <span style="padding: 0px 5px;">Hành động</span>
+                                            </button>
+                                        </div> -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                <!-- End Form -->
+
+                <div class="col-md-12"></div>
+                <div
+                    class="row"
+                    style="
+                        margin-left: -15px;
+                        margin-top: 5px;
+                        text-align: center;
+                        justify-content: flex-start;
+                        display: flex;
+                    "
+                >
+                    <!-- <div class="col-md-3"> -->
+                    <h3>{{ l("RequestHistory") }}</h3>
+                    <!-- <button style="background-color: white; border: none; color: #A59A9A; font-size: 24.2px; cursor: pointer; text-align: center; justify-content: flex-start; display: flex; padding-top: 0px; margin-left: 5px;" (click)="viewHistory()" *ngIf="!checkViewHistory">
+                            <i class="fa fa-caret-right" style="font-size: 24.5px"></i>
+                        </button>
+                        <button style="background-color: white; border: none; color: #A59A9A ; font-size: 24.2px; cursor: pointer; text-align: center; justify-content: flex-start; display: flex; padding-top: 0px; margin-left: 5px;" (click)="viewHistory()" *ngIf="checkViewHistory">
+                            <i class="fa fa-caret-down" style="font-size: 24.5px"></i>
+                        </button> -->
+                </div>
+
+                <div
+                    class="col-md-12"
+                    style="
+                        margin-bottom: 5px;
+                        margin-top: 5px;
+                        margin-left: -15px;
+                    "
+                >
+                    <div class="row">
+                        <div
+                            class="col-md-auto"
+                            *ngFor="
+                                let reqTypeNameItem of reqTypeNameList;
+                                let number = index
+                            "
+                            style="padding: 0px; border: 1px solid white"
+                        >
+                            <button
+                                (click)="selectReqType(reqTypeNameItem)"
+                                style="
+                                    width: 100%;
+                                    border: none;
+                                    border-radius: 0px;
+                                    cursor: pointer;
+                                    background-color: #e4e4e4;
+                                    padding: 0px 15px;
+                                "
+                            >
+                                <p
+                                    style="
+                                        font-size: 15px;
+                                        margin-bottom: 0px;
+                                        color: #000000;
+                                    "
+                                >
+                                    {{ this.reqTypeNameList[number] }}
+                                </p>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12"></div>
+
+                <div class="row align-items-center">
+                    <div
+                        class="primeng-datatable-container {{
+                            dataTable.isLoading
+                        }}"
+                    >
+                        <div class="spinner-border m-5" role="status">
+                            <span class="sr-only">Loading...</span>
+                        </div>
+                        <core-table
+                            #coreTable
+                            class="custom-table ui-table"
+                            (reloadPage)="search()"
+                        >
+                            <thead>
+                                <tr>
+                                    <!-- Begin Table Column -->
+                                    <!-- STT -->
+                                    <th class="center">
+                                        <span style="width: 40px">{{
+                                            l("No")
+                                        }}</span>
+                                    </th>
+                                    <!-- Loại yêu cầu -->
+                                    <th
+                                        style="width: 20%"
+                                        sortField="reqTypeName"
+                                    >
+                                        <span style="width: 200px">{{
+                                            l("RequestType")
+                                        }}</span>
+                                    </th>
+                                    <!-- Người thực hiện -->
+                                    <th
+                                        style="width: 20%"
+                                        sortField="execEmployeeName"
+                                    >
+                                        <span style="width: 250px"
+                                            >{{l("ExecUser")}}</span
+                                        >
+                                    </th>
+                                    <!-- Địa điểm -->
+                                    <th
+                                        style="width: 20%"
+                                        sortField="locationName"
+                                    >
+                                        <span style="width: 300px"
+                                            >{{l("Location")}}</span
+                                        >
+                                    </th>
+                                    <!-- Địa chỉ -->
+                                    <th style="width: 20%" sortField="address">
+                                        <span style="width: 300px"
+                                            >{{l("Address")}}</span
+                                        >
+                                    </th>
+                                    <!-- Thời gian bắt đầu -->
+                                    <th
+                                        style="width: 20%"
+                                        sortField="creationTime"
+                                    >
+                                        <span style="width: 200px"
+                                            >{{l("CreationTime")}}</span
+                                        >
+                                    </th>
+                                    <!-- Thời gian yêu cầu hoàn thành -->
+                                    <th
+                                        style="width: 20%"
+                                        sortField="requiredCompletionTime"
+                                    >
+                                        <span style="width: 200px"
+                                            >{{l("RequiredCompletionTime")}}</span
+                                        >
+                                    </th>
+                                    <!-- Thời gian cập nhật -->
+                                    <th
+                                        style="width: 20%"
+                                        sortField="lastModificationTime"
+                                    >
+                                        <span style="width: 200px"
+                                            >{{l("LastModificationTime")}}</span
+                                        >
+                                    </th>
+                                    <!-- Người cập nhật -->
+                                    <th
+                                        style="width: 20%"
+                                        sortField="updaterName"
+                                    >
+                                        <span style="width: 250px"
+                                            >{{l("Updater")}}</span
+                                        >
+                                    </th>
+                                    <!-- Tên bước xử lý -->
+                                    <th style="width: 20%" sortField="stepName">
+                                        <span style="width: 300px"
+                                            >{{l("ProcessStepName")}}</span
+                                        >
+                                    </th>
+                                    <!-- Trạng thái trước -->
+                                    <th
+                                        style="width: 20%"
+                                        sortField="preStatusName"
+                                    >
+                                        <span style="width: 300px"
+                                            >{{l("PreStatus")}}</span
+                                        >
+                                    </th>
+                                    <!-- Hành động -->
+                                    <th
+                                        style="width: 20%"
+                                        sortField="actionName"
+                                    >
+                                        <span style="width: 200px"
+                                            >{{l("Action")}}</span
+                                        >
+                                    </th>
+                                    <!-- Trạng thái sau -->
+                                    <th
+                                        style="width: 20%"
+                                        sortField="postStatusName"
+                                    >
+                                        <span style="width: 200px"
+                                            >{{l("PostStatus")}}</span
+                                        >
+                                    </th>
+                                    <!-- Lý do-->
+                                    <th
+                                        style="width: 20%"
+                                        sortField="reasonName"
+                                    >
+                                        <span style="width: 300px"
+                                            >{{l("Reason")}}</span
+                                        >
+                                    </th>
+                                    <!-- Mô tả lý do -->
+                                    <th
+                                        style="width: 20%"
+                                        sortField="reasonContent"
+                                    >
+                                        <span style="width: 300px"
+                                            >{{l("ReasonContent")}}</span
+                                        >
+                                    </th>
+                                    <!-- Hình ảnh đính kèm -->
+                                    <th style="width: 20%" sortField="images">
+                                        <span style="width: 200px"
+                                            >{{l("Images")}}</span
+                                        >
+                                    </th>
+                                    <!-- Định vị -->
+                                    <th style="width: 20%" sortField="position">
+                                        <span style="width: 200px"
+                                            >{{l("Position")}}</span
+                                        >
+                                    </th>
+                                    <!-- End Table Column -->
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    *ngFor="
+                                        let record of dataTable.records;
+                                        let rowIndex = index
+                                    "
+                                    class="selectable"
+                                    (dblclick)="onDblclick(record)"
+                                    (click)="selectRow($event, record)"
+                                >
+                                    <!-- Begin Table Value -->
+                                    <!-- STT -->
+                                    <td
+                                        class="align-items-center justify-content-center"
+                                    >
+                                        <span class="mo-header"></span>
+                                        <p class="text-center m-0">
+                                            {{
+                                                filterInputSearch.skipCount +
+                                                    dataTable.records.indexOf(
+                                                        record
+                                                    ) +
+                                                    1
+                                            }}
+                                        </p>
+                                    </td>
+                                    <!-- loại yêu cầu -->
+                                    <td
+                                        class="align-items-center justify-content-center"
+                                    >
+                                        <span class="mo-header"></span>
+                                        <p class="text-center m-0">
+                                            {{ record.reqTypeName }}
+                                        </p>
+                                    </td>
+                                    <!-- Người thực hiện -->
+                                    <td
+                                        class="align-items-center justify-content-center"
+                                    >
+                                        <span class="mo-header"></span>
+                                        <p class="text-center m-0">
+                                            {{ record.execEmployeeName }}
+                                        </p>
+                                    </td>
+                                    <!-- Địa điểm -->
+                                    <td
+                                        class="align-items-center justify-content-center"
+                                    >
+                                        <span class="mo-header"></span>
+                                        <p class="text-center m-0">
+                                            {{ record.locationName }}
+                                        </p>
+                                    </td>
+                                    <!-- Địa chỉ -->
+                                    <td
+                                        class="align-items-center justify-content-center"
+                                    >
+                                        <span class="mo-header"></span>
+                                        <p class="text-center m-0">
+                                            {{ record.address }}
+                                        </p>
+                                    </td>
+                                    <!-- Thời gian bắt đầu -->
+                                    <td
+                                        class="align-items-center justify-content-center"
+                                    >
+                                        <span class="mo-header"></span>
+                                        <p class="text-center m-0">
+                                            {{
+                                                record.creationTime
+                                                    | dateTimeFormatPipe
+                                            }}
+                                        </p>
+                                    </td>
+                                    <!-- Thời gian yêu cầu hoàn thành -->
+                                    <td
+                                        class="align-items-center justify-content-center"
+                                    >
+                                        <span class="mo-header"></span>
+                                        <p class="text-center m-0">
+                                            {{
+                                                record.requiredCompletionTime
+                                                    | dateTimeFormatPipe
+                                            }}
+                                        </p>
+                                    </td>
+                                    <!-- Thời gian cập nhật -->
+                                    <td
+                                        class="align-items-center justify-content-center"
+                                    >
+                                        <span class="mo-header"></span>
+                                        <p class="text-center m-0">
+                                            {{
+                                                record.creationTime
+                                                    | dateTimeFormatPipe
+                                            }}
+                                        </p>
+                                    </td>
+                                    <!-- Người cập nhật -->
+                                    <td
+                                        class="align-items-center justify-content-center"
+                                    >
+                                        <span class="mo-header"></span>
+                                        <p class="text-center m-0">
+                                            {{ record.updaterName }}
+                                        </p>
+                                    </td>
+                                    <!-- Tên bước xử lý -->
+                                    <td
+                                        class="align-items-center justify-content-center"
+                                    >
+                                        <span class="mo-header"></span>
+                                        <p class="text-center m-0">
+                                            {{ record.stepName }}
+                                        </p>
+                                    </td>
+                                    <!-- Trạng thái trước -->
+                                    <td
+                                        class="align-items-center justify-content-center"
+                                    >
+                                        <span class="mo-header"></span>
+                                        <p class="text-center m-0">
+                                            {{ record.preStatusName }}
+                                        </p>
+                                    </td>
+                                    <!-- Hành động -->
+                                    <td
+                                        class="align-items-center justify-content-center"
+                                    >
+                                        <span class="mo-header"></span>
+                                        <p class="text-center m-0">
+                                            {{ record.actionName }}
+                                        </p>
+                                    </td>
+                                    <!-- Trạng thái sau -->
+                                    <td
+                                        class="align-items-center justify-content-center"
+                                    >
+                                        <span class="mo-header"></span>
+                                        <p class="text-center m-0">
+                                            {{ record.postStatusName }}
+                                        </p>
+                                    </td>
+                                    <!-- Lý do -->
+                                    <td
+                                        class="align-items-center justify-content-center"
+                                    >
+                                        <span class="mo-header"></span>
+                                        <p class="text-center m-0">
+                                            {{ record.reasonName }}
+                                        </p>
+                                    </td>
+                                    <!-- Mô tả lý do -->
+                                    <td
+                                        class="align-items-center justify-content-center"
+                                    >
+                                        <span class="mo-header"></span>
+                                        <p class="text-center m-0">
+                                            {{ record.reasonContent }}
+                                        </p>
+                                    </td>
+                                    <!-- Hình ảnh đính kèm -->
+                                    <td>
+                                        <span class="mo-header"></span>
+                                        <div class="carousel">
+                                            <div class="carousel-inner">
+                                                <div
+                                                    *ngFor="
+                                                        let image of record.images;
+                                                        let i = index
+                                                    "
+                                                    class="carousel-item"
+                                                    [class.active]="
+                                                        i ===
+                                                        currentIndexArray[
+                                                            rowIndex
+                                                        ]
+                                                    "
+                                                >
+                                                    <img
+                                                        [src]="image"
+                                                        alt="Carousel image {{
+                                                            i + 1
+                                                        }}"
+                                                        (click)="
+                                                            openImageModal(
+                                                                image
+                                                            )
+                                                        "
+                                                    />
+                                                </div>
+                                            </div>
+                                            <button
+                                                class="carousel-control prev"
+                                                (click)="prev(rowIndex)"
+                                            >
+                                                &#10094;
+                                            </button>
+                                            <button
+                                                class="carousel-control next"
+                                                (click)="next(rowIndex)"
+                                            >
+                                                &#10095;
+                                            </button>
+                                        </div>
+                                    </td>
+                                    <!-- Định vị -->
+                                    <td
+                                        class="align-items-center justify-content-center"
+                                    >
+                                        <span class="mo-header"></span>
+                                        <p class="text-center m-0">
+                                            {{ record.position }}
+                                        </p>
+                                    </td>
+                                    <!-- End Table Value -->
+                                </tr>
+                            </tbody>
+                        </core-table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- <action-modal #actionModal (onSelect)="onSelectAction($event)"></action-modal> -->
+
+<input
+    type="file"
+    name="first"
+    accept=".zip,.rar"
+    (change)="uploadFile($event)"
+    hidden
+    #fileControl
+/>
