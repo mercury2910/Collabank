@@ -197,35 +197,50 @@ export class RequestViewComponent extends ListComponentBase<TSDB_REQUEST_HISTORY
     }
 
     getRequest() {
-        this.route.queryParams.subscribe(params => {
-            console.log("params", params);
-            if (params['item']) {
-                this.inputModel = JSON.parse(params['item']);
-                if (this.inputModel.authStatus == AuthStatusConsts.Approve) {
-                    this.appToolbar.setButtonApproveEnable(false);
-                }
-                this.receivingTimeString = this.inputModel.receivingTime.toISOString().slice(0, 16);
-                if (this.inputModel.attachedFileId) {
-                    this.publicIds.push(this.inputModel.attachedFileId);
-                }
+        // this.route.queryParams.subscribe(params => {
+        //     console.log("params", params);
+        //     if (params['item']) {
+        //         this.inputModel = JSON.parse(params['item']);
+        //         if (this.inputModel.authStatus == AuthStatusConsts.Approve) {
+        //             this.appToolbar.setButtonApproveEnable(false);
+        //         }
+        //         this.receivingTimeString = this.inputModel.receivingTime.toISOString().slice(0, 16);
+        //         if (this.inputModel.attachedFileId) {
+        //             this.publicIds.push(this.inputModel.attachedFileId);
+        //         }
+        //     }
+        //     else {
+        //         this.requestService.TSDB_REQUEST_ById(this.inputModel.id).pipe(timeout(5000)).subscribe(response => {
+        //             this.inputModel = response;
+        //             if (this.inputModel.authStatus == AuthStatusConsts.Approve) {
+        //                 this.appToolbar.setButtonApproveEnable(false);
+        //             }
+        //             this.processes = this.inputModel.processes;
+        //             this.receivingTimeString = this.inputModel.receivingTime.toISOString().slice(0, 16);
+        //             if (this.inputModel.attachedFileId) {
+        //                 this.publicIds.push(this.inputModel.attachedFileId);
+        //             }
+        //         },
+        //             error => {
+        //                 this.showErrorMessage(error.message);
+        //             });
+        //     }
+        // });
+
+        this.requestService.TSDB_REQUEST_ById(this.inputModel.id).pipe(timeout(5000)).subscribe(response => {
+            this.inputModel = response;
+            if (this.inputModel.authStatus == AuthStatusConsts.Approve) {
+                this.appToolbar.setButtonApproveEnable(false);
             }
-            else {
-                this.requestService.TSDB_REQUEST_ById(this.inputModel.id).pipe(timeout(5000)).subscribe(response => {
-                    this.inputModel = response;
-                    if (this.inputModel.authStatus == AuthStatusConsts.Approve) {
-                        this.appToolbar.setButtonApproveEnable(false);
-                    }
-                    this.processes = this.inputModel.processes;
-                    this.receivingTimeString = this.inputModel.receivingTime.toISOString().slice(0, 16);
-                    if (this.inputModel.attachedFileId) {
-                        this.publicIds.push(this.inputModel.attachedFileId);
-                    }
-                },
-                    error => {
-                        this.showErrorMessage(error.message);
-                    });
+            this.processes = this.inputModel.processes;
+            this.receivingTimeString = this.inputModel.receivingTime.toISOString().slice(0, 16);
+            if (this.inputModel.attachedFileId) {
+                this.publicIds.push(this.inputModel.attachedFileId);
             }
-        });
+        },
+            error => {
+                this.showErrorMessage(error.message);
+            });
 
         this.updateView();
     }

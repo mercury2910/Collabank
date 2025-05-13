@@ -73,7 +73,7 @@ export class RequestEditComponent extends ListComponentBase<TSDB_REQUEST_HISTORY
     get disableInput(): boolean {
         if (this.inputModel.authStatus == AuthStatusConsts.Approve) {
             this.showDistribute = true;
-            if (this.inputModel.isDistributed == '0' || (this.inputModel.isDistributed == '1' && this.inputModel.state == "Cần chỉnh sửa")) {
+            if (this.inputModel.isDistributed == '0' || (this.inputModel.isDistributed == '1' && this.inputModel.state == "Cần thay đổi thông tin")) {
                 return false;
             } else {
                 this.appToolbar.setButtonSaveEnable(false);
@@ -275,56 +275,82 @@ export class RequestEditComponent extends ListComponentBase<TSDB_REQUEST_HISTORY
 
     checkFile: string = '';
     getRequest() {
-        this.route.queryParams.subscribe(params => {
-            if (params['item']) {
-                this.inputModel = JSON.parse(params['item']);
-                if (this.inputModel.authStatus == AuthStatusConsts.Approve) {
-                    this.appToolbar.setButtonApproveEnable(false);
-                }
-                this.receivingTimeString = this.inputModel.receivingTime.toISOString().slice(0, 16);
+        // this.route.queryParams.subscribe(params => {
+        //     if (params['item']) {
+        //         this.inputModel = JSON.parse(params['item']);
+        //         if (this.inputModel.authStatus == AuthStatusConsts.Approve) {
+        //             this.appToolbar.setButtonApproveEnable(false);
+        //         }
+        //         this.receivingTimeString = this.inputModel.receivingTime.toISOString().slice(0, 16);
 
-                if (this.inputModel.attachedFileId) {
-                    this.publicIds.push(this.inputModel.attachedFileId);
-                    this.checkFile = this.inputModel.attachedFileId;
-                }
+        //         if (this.inputModel.attachedFileId) {
+        //             this.publicIds.push(this.inputModel.attachedFileId);
+        //             this.checkFile = this.inputModel.attachedFileId;
+        //         }
 
-                if (this.inputModel.authStatus != AuthStatusConsts.Approve) {
+        //         if (this.inputModel.authStatus != AuthStatusConsts.Approve) {
+        //             this.showAddProcess = true;
+        //         } else {
+        //             if (!this.inputModel.isCompleted || !this.inputModel.isExpired) {
+        //                 this.showAddProcess = true;
+        //             }
+        //             else this.showAddProcess = false;
+        //         }
+        //     }
+        //     else {
+        //         this.requestService.TSDB_REQUEST_ById(this.inputModel.id).pipe(timeout(5000)).subscribe(response => {
+        //             this.inputModel = response;
+        //             if (this.inputModel.authStatus == AuthStatusConsts.Approve) {
+        //                 this.appToolbar.setButtonApproveEnable(false);
+        //             }
+        //             this.processes = this.inputModel.processes;
+        //             this.receivingTimeString = this.inputModel.receivingTime.toISOString().slice(0, 16);
+
+        //             if (this.inputModel.attachedFileId) {
+        //                 this.publicIds.push(this.inputModel.attachedFileId);
+        //                 this.checkFile = this.inputModel.attachedFileId;
+        //             }
+
+        //             if (this.inputModel.authStatus != AuthStatusConsts.Approve) {
+        //                 this.showAddProcess = true;
+        //             } else {
+        //                 if (!this.inputModel.isCompleted || !this.inputModel.isExpired) {
+        //                     this.showAddProcess = true;
+        //                 }
+        //                 else this.showAddProcess = false;
+        //             }
+        //         },
+        //             error => {
+        //                 this.showErrorMessage(error.message);
+        //             });
+        //     }
+        // });
+
+        this.requestService.TSDB_REQUEST_ById(this.inputModel.id).pipe(timeout(5000)).subscribe(response => {
+            this.inputModel = response;
+            if (this.inputModel.authStatus == AuthStatusConsts.Approve) {
+                this.appToolbar.setButtonApproveEnable(false);
+            }
+            this.processes = this.inputModel.processes;
+            this.receivingTimeString = this.inputModel.receivingTime.toISOString().slice(0, 16);
+
+            if (this.inputModel.attachedFileId) {
+                this.publicIds.push(this.inputModel.attachedFileId);
+                this.checkFile = this.inputModel.attachedFileId;
+            }
+
+            if (this.inputModel.authStatus != AuthStatusConsts.Approve) {
+                this.showAddProcess = true;
+            } else {
+                if (!this.inputModel.isCompleted || !this.inputModel.isExpired) {
                     this.showAddProcess = true;
-                } else {
-                    if (!this.inputModel.isCompleted || !this.inputModel.isExpired) {
-                        this.showAddProcess = true;
-                    }
-                    else this.showAddProcess = false;
                 }
+                else this.showAddProcess = false;
             }
-            else {
-                this.requestService.TSDB_REQUEST_ById(this.inputModel.id).pipe(timeout(5000)).subscribe(response => {
-                    this.inputModel = response;
-                    if (this.inputModel.authStatus == AuthStatusConsts.Approve) {
-                        this.appToolbar.setButtonApproveEnable(false);
-                    }
-                    this.processes = this.inputModel.processes;
-                    this.receivingTimeString = this.inputModel.receivingTime.toISOString().slice(0, 16);
-
-                    if (this.inputModel.attachedFileId) {
-                        this.publicIds.push(this.inputModel.attachedFileId);
-                        this.checkFile = this.inputModel.attachedFileId;
-                    }
-
-                    if (this.inputModel.authStatus != AuthStatusConsts.Approve) {
-                        this.showAddProcess = true;
-                    } else {
-                        if (!this.inputModel.isCompleted || !this.inputModel.isExpired) {
-                            this.showAddProcess = true;
-                        }
-                        else this.showAddProcess = false;
-                    }
-                },
-                    error => {
-                        this.showErrorMessage(error.message);
-                    });
-            }
-        });
+        },
+            error => {
+                this.showErrorMessage(error.message);
+            });
     }
 
     async saveInput() {

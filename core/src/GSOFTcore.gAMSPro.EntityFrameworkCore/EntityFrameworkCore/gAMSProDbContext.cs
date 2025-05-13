@@ -109,6 +109,7 @@ namespace GSOFTcore.gAMSPro.EntityFrameworkCore
         public virtual DbSet<TSDB_EMPLOYEE_CLUSTER> TSDB_EMPLOYEE_CLUSTERs { get; set; }
         public virtual DbSet<TSDB_ACTION_ROLE> TSDB_ACTION_ROLEs { get; set; }
         public virtual DbSet<TSDB_NOTIFICATION> TSDB_NOTIFICATIONs { get; set; }
+        public virtual DbSet<TSDB_TIME_OFF> TSDB_TIME_OFFs { get; set; }
 
         #endregion
 
@@ -183,6 +184,7 @@ namespace GSOFTcore.gAMSPro.EntityFrameworkCore
             new ClusterConfiguration().Configure(modelBuilder.Entity<TSDB_CLUSTER>());
             new EmployeeConfiguration().Configure(modelBuilder.Entity<TSDB_EMPLOYEE>());
             new NotificationConfiguration().Configure(modelBuilder.Entity<TSDB_NOTIFICATION>());
+            new TimeOffConfiguration().Configure(modelBuilder.Entity<TSDB_TIME_OFF>());
 
             modelBuilder.ConfigurePersistedGrantEntity();
         }

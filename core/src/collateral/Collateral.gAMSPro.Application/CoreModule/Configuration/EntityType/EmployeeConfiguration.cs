@@ -32,6 +32,12 @@ namespace collateral.gAMSPro.CoreModule.Configuration.EntityType
                 .WithOne()
                 .HasForeignKey(e => e.ExecEmployeeId)
                 .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder
+                .HasMany<TSDB_TIME_OFF>()
+                .WithOne()
+                .HasForeignKey(e => e.EmployeeId)
+                .OnDelete(DeleteBehavior.NoAction);
         }
     }
 }

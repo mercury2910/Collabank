@@ -31,5 +31,6 @@
         public const string REQUEST_TYPE = "request_type";
         public const string EMPLOYEE = "employee";
         public const string ONE_SIGNAL = "one_signal";
+        public const string TIME_OFF = "time_off";
     }
 }

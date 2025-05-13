@@ -35,7 +35,7 @@
                                 <div class="col-md-3">
                                     <div class="form-group">
                                         <label>{{l("EmployeeName")}}</label>
-                                        <select2-custom [disabled]="" name="employeeId" #employeeId="ngModel" [(ngModel)]="filterInput.employeeId" [(list)]="employeeItems" [emptyText]="''" [valueMember]="'id'" [displayMember]="'employeeName'">
+                                        <select2-custom [disabled]="" name="employeeCode" #employeeId="ngModel" [(ngModel)]="filterInput.employeeCode" [(list)]="employeeItems" [emptyText]="''" [valueMember]="'employeeCode'" [displayMember]="'employeeName'">
                                         </select2-custom>
                                     </div>
                                 </div>
@@ -123,87 +123,88 @@
                                         <td class="center"><span class="mo-header"></span>{{(filterInputSearch.skipCount + dataTable.records.indexOf(record)) + 1}}
                                         </td>
                                         <!-- Mã thời gian nghỉ -->
-                                        <td><span class="mo-header"></span>{{record.timeOffCode}}</td>
+                                        <td
+                                            class="align-items-center justify-content-center"
+                                        >
+                                            <span class="mo-header"></span>
+                                                <p class="text-center m-0">
+                                                    {{record.timeOffCode}}
+                                                </p>
+                                        </td>
                                         <!-- Tên nhân viên -->
-                                        <td><span class="mo-header"></span>{{record.employeeName}}</td>
+                                        <td
+                                            class="align-items-center justify-content-center"
+                                        >
+                                            <span class="mo-header"
+                                            ></span>
+                                            <p class="text-center m-0">
+                                                {{record.employeeName}}
+                                            </p>
+                                        </td>
                                         <!-- Thời gian bắt đầu nghỉ -->
-                                        <td><span class="mo-header"></span>{{record.startTime | date: 'dd/MM/yyyy HH:mm'}}</td>
+                                        <td
+                                            class="align-items-center justify-content-center"
+                                        >
+                                            <span class="mo-header"
+                                            ></span>
+                                            <p class="text-center m-0">
+                                                {{record.startTime | date: 'dd/MM/yyyy HH:mm'}}
+                                            </p>
+                                        </td>
                                         <!-- Thời gian nghỉ kết thúc -->
-                                        <td><span class="mo-header"></span>{{record.endTime | date: 'dd/MM/yyyy HH:mm'}}</td>
+                                        <td
+                                            class="center"
+                                        >
+                                            <span class="mo-header"
+                                            ></span>
+                                            <p class="text-center m-0">
+                                                {{record.endTime | date: 'dd/MM/yyyy HH:mm'}}
+                                            </p>
+                                        </td>
                                         <!-- Lý do -->
-                                        <td><span class="mo-header"></span>{{record.reason}}</td>
+                                        <td
+                                            class="align-items-center justify-content-center"
+                                        >
+                                            <span class="mo-header"
+                                            ></span>
+                                            <p class="text-center m-0">
+                                                {{record.reason}}
+                                            </p>
+                                        </td>
                                         <!-- Minh chứng -->
-                                        <td><span class="mo-header">
-                                            <!-- <div class="carousel">
+                                        <td
+                                            class="align-items-center justify-content-center"
+                                        >
+                                            <span class="mo-header"
+                                            ></span>
+                                            <div class="carousel" *ngIf="record.proofs != null">
                                                 <div class="carousel-inner">
-                                                    <div
-                                                        *ngFor="
-                                                            let image of record.proofs;
-                                                            let i = index
-                                                        "
-                                                        class="carousel-item"
-                                                        [class.active]="
-                                                            i ===
-                                                            currentIndexArray[
-                                                                rowIndex
-                                                            ]
-                                                        "
-                                                    >
-                                                        <img
-                                                            [src]="image"
-                                                            alt="Carousel image {{
-                                                                i + 1
-                                                            }}"
-                                                            (click)="
-                                                                openImageModal(
-                                                                    image
-                                                                )
-                                                            "
-                                                        />
+                                                    <div class="carousel-item active"> <!-- Chỉ cần một item -->
+                                                    <img
+                                                        [src]="record.proofs"
+                                                        alt="Carousel image"
+                                                        (click)="openImageModal(record.proofs)"
+                                                    />
                                                     </div>
                                                 </div>
-                                                <button
-                                                    class="carousel-control prev"
-                                                    (click)="prev(rowIndex)"
-                                                >
-                                                    &#10094;
-                                                </button>
-                                                <button
-                                                    class="carousel-control next"
-                                                    (click)="next(rowIndex)"
-                                                >
-                                                    &#10095;
-                                                </button>
-                                            </div> -->
-                                            <img src="{{record.proofs}}" alt="Image" (click)="openImageModal(record.proofs)" class="img-thumbnail" style="width: 100px; height: 100px; cursor: pointer;" />
-                                            <!-- <div class="carousel">
-                                                <div class="carousel-inner">
-                                                    <div class="carousel-item active">
-                                                        <img
-                                                            [src]="record.proofs"
-                                                            alt="Carousel image"
-                                                            (click)="openImageModal(record.proofs)"
-                                                        />
-                                                    </div>
-                                                </div>
-                                                <button
-                                                    class="carousel-control prev"
-                                                    (click)="prev(rowIndex)"
-                                                >
-                                                    &#10094;
-                                                </button>
-                                                <button
-                                                    class="carousel-control next"
-                                                    (click)="next(rowIndex)"
-                                                >
-                                                    &#10095;
-                                                </button>
-                                            </div> -->
-                                        </span></td>
+                                            </div>
+                                        </td>
                                         <!-- Hoạt động -->
-                                        <td class="center"><span class="mo-header"></span>{{record.recordStatus == 1 ? l('IsActive') : l('NotActive')}}</td>
+                                        <td class="center">
+                                            <span class="mo-header"
+                                            ></span>
+                                            <p class="text-center m-0">
+                                                {{record.recordStatus == 1 ? l('IsActive') : l('NotActive')}}
+                                            </p>
+                                        </td>
                                         <!-- Trạng thái duyệt -->
-                                        <td class="center"><span class="mo-header"></span>{{record.authStatus == "A" ? l('Approved') : l('NotApproved')}}</td>
+                                        <td class="center">
+                                            <span class="mo-header"
+                                            ></span>
+                                            <p class="text-center m-0">
+                                                {{record.authStatus == "A" ? l('Approved') : l('NotApproved')}}
+                                            </p>
+                                        </td>
                                         <!-- End Table Value -->
                                     </tr>
                                 </tbody>

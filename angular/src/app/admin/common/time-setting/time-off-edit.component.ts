@@ -24,7 +24,7 @@ export class TimeOffEditComponent extends DefaultComponentBase implements OnInit
     constructor(
         injector: Injector,
         private ultilityService: UltilityServiceProxy,
-        private timeEmployeeService: TSDB_TimeOffServiceProxy,
+        private timeOffService: TSDB_TimeOffServiceProxy,
         private employeeService: TSDB_EmployeeServiceProxy,
         private route: ActivatedRoute,
         private fileDownloadService: FileDownloadService,
@@ -77,14 +77,12 @@ export class TimeOffEditComponent extends DefaultComponentBase implements OnInit
             case EditPageState.edit:
                 this.appToolbar.setRole('TimeOff', false, false, true, false, false, false, false, false);
                 this.appToolbar.setEnableForEditPage();
-                // this.getTimeEmployee();
-                this.fakeData();
+                this.getTimeOff();
                 break;
             case EditPageState.viewDetail:
                 this.appToolbar.setRole('TimeOff', false, false, false, false, false, false, true, false);
                 this.appToolbar.setEnableForViewDetailPage();
-                // this.getTimeEmployee();
-                this.fakeData();
+                this.getTimeOff();
                 break;
         }
         this.initCombobox();
@@ -128,29 +126,7 @@ export class TimeOffEditComponent extends DefaultComponentBase implements OnInit
         })
     }
 
-    data: TSDB_TIME_OFF_ENTITY = new TSDB_TIME_OFF_ENTITY();
-    
-
-    fakeData(): void {
-        console.log("fake data");
-        this.inputModel.id = "1";
-        this,this.inputModel.timeOffCode = "T-001";
-        this.inputModel.employeeName = "Nguyễn Văn A";
-        this.inputModel.employeeCode = "NV001";
-        this.inputModel.employeeId = 1;
-        this.inputModel.reason = "Nghỉ phép";
-        this.inputModel.proofs = "https://res.cloudinary.com/collateral/image/upload/f_auto,q_auto/fn73flvnwiyenbn8fhcs"
-        this.inputModel.startTime = moment("2025-05-01T08:00:00");
-        this.inputModel.endTime = moment("2025-05-02T08:00:00");
-        this.inputModel.recordStatus = RecordStatusConsts.Active;
-        this.inputModel.authStatus = AuthStatusConsts.Approve;
-        this.startTimeString = this.inputModel.startTime.toISOString().slice(0, 16);
-        this.endTimeString = this.inputModel.endTime.toISOString().slice(0, 16);
-        this.appToolbar.setButtonApproveEnable(false);
-        this.updateView();
-    }
-
-    getTimeEmployee() {
+    getTimeOff() {
         this.route.queryParams.subscribe(params => {
             if (params['item']) {
                 this.inputModel = JSON.parse(params['item']);
@@ -161,7 +137,7 @@ export class TimeOffEditComponent extends DefaultComponentBase implements OnInit
                 this.endTimeString = this.inputModel.endTime.toISOString().slice(0, 16);
             }
             else {
-                this.timeEmployeeService.TSDB_TIME_OFF_ById(this.inputModel.id).pipe(timeout(5000)).subscribe(response => {
+                this.timeOffService.TSDB_TIME_OFF_ById(this.inputModel.id).pipe(timeout(5000)).subscribe(response => {
                     this.inputModel = response;
                     if (this.inputModel.authStatus == AuthStatusConsts.Approve) {
                         this.appToolbar.setButtonApproveEnable(false);
@@ -194,18 +170,18 @@ export class TimeOffEditComponent extends DefaultComponentBase implements OnInit
             this.saving = true;
             this.inputModel.makerId = this.appSession.user.userName;
             if (!this.inputModel.id) {
-                this.timeEmployeeService.TSDB_TIME_OFF_Ins(this.inputModel).pipe(timeout(5000), finalize(() => { this.saving = false; }))
+                this.timeOffService.TSDB_TIME_OFF_Ins(this.inputModel).pipe(timeout(5000), finalize(() => { this.saving = false; }))
                     .subscribe((response) => {
                         if (!response['id']) {
                             this.showErrorMessage(response['errorDesc']);
                         }
                         else {
                             this.inputModel.id = response['id'];
-                            // this.getTimeEmployee();
+                            // this.getTimeOff();
                             this.addNewSuccess();
 
                             if (this.isApproveFunct) {
-                                this.timeEmployeeService.TSDB_TIME_OFF_App(response['id'])
+                                this.timeOffService.TSDB_TIME_OFF_App(response['id'])
                                     .pipe(timeout(5000), finalize(() => { this.saving = false; }))
                                     .subscribe((response) => {
                                         if (!response['id']) {
@@ -227,7 +203,7 @@ export class TimeOffEditComponent extends DefaultComponentBase implements OnInit
                     });
             }
             else {
-                this.timeEmployeeService.TSDB_TIME_OFF_Upd(this.inputModel).pipe(timeout(5000), finalize(() => { this.saving = false; }))
+                this.timeOffService.TSDB_TIME_OFF_Upd(this.inputModel).pipe(timeout(5000), finalize(() => { this.saving = false; }))
                     .subscribe((response) => {
                         if (!response['id']) {
                             this.showErrorMessage(response['errorDesc']);
@@ -235,7 +211,7 @@ export class TimeOffEditComponent extends DefaultComponentBase implements OnInit
                         else {
                             this.updateSuccess();
                             if (!this.isApproveFunct) {
-                                this.timeEmployeeService.TSDB_TIME_OFF_App(this.inputModel.id)
+                                this.timeOffService.TSDB_TIME_OFF_App(this.inputModel.id)
                                     .pipe(timeout(5000), finalize(() => { this.saving = false; }))
                                     .subscribe((response) => {
                                         if (!response['id']) {
@@ -278,12 +254,12 @@ export class TimeOffEditComponent extends DefaultComponentBase implements OnInit
             return;
         }
         this.message.confirm(
-            this.l('ApproveWarningMessage', this.l(this.inputModel.id)),
+            this.l('ApproveWarningMessage', this.l(this.inputModel.timeOffCode)),
             this.l('AreYouSure'),
             (isConfirmed) => {
                 if (isConfirmed) {
                     this.saving = true;
-                    this.timeEmployeeService.TSDB_TIME_OFF_App(this.inputModel.id)
+                    this.timeOffService.TSDB_TIME_OFF_App(this.inputModel.id)
                         .pipe(timeout(5000), finalize(() => { this.saving = false; }))
                         .subscribe((response) => {
                             if (!response['id']) {
@@ -353,7 +329,7 @@ export class TimeOffEditComponent extends DefaultComponentBase implements OnInit
         if (!evt.target.value) {
             return;
         }
-        const allowedExtensions = ['.zip', '.raz'];
+        const allowedExtensions = ['.jpg', '.jpeg', '.png', '.pdf'];
         let fileExtension = evt.target.files[0].name.split('.').pop().toLowerCase();
         if (!allowedExtensions.includes('.' + fileExtension)) {
             this.inputModel.proofs = '';

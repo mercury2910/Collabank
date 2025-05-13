@@ -470,5 +470,9 @@
         public const string TSDB_REPORT_ProdPropEmpReport = "TSDB_REPORT_ProdPropEmpReport";
         public const string TSDB_REPORT_SLACluster = "TSDB_REPORT_SLACluster";
         public const string TSDB_REPORT_SLAEmpReport = "TSDB_REPORT_SLAEmpReport";
+
+        // TimeOff
+        public const string TSDB_TIME_OFF_Search = "TSDB_TIME_OFF_Search";
+        public const string TSDB_TIME_OFF_ById = "TSDB_TIME_OFF_ById";
     }
 }

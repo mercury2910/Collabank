@@ -50,6 +50,7 @@
             public const string Action = "Action";
             public const string Reason = "Reason";
             public const string Hangfire = "Hangfire";
+            public const string TimeOff = "TimeOff";
         }
         public class Action
         {

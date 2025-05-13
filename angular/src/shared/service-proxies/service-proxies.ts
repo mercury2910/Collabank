@@ -57597,7 +57597,7 @@ export class TSDB_TimeOffServiceProxy {
      * @return Success
      */
     TSDB_TIME_OFF_Search(body: TSDB_TIME_OFF_ENTITY | undefined): Observable<PagedResultDtoOfTSDB_TIME_OFF_ENTITY> {
-        let url_ = this.baseUrl + "/api/TimeEmployee/GetTimeEmployeeListFilter";
+        let url_ = this.baseUrl + "/api/TimeOff/GetTimeOffListFilter";
         url_ = url_.replace(/[?&]$/, "");
 
         let content_ = JSON.stringify(body);
@@ -57669,7 +57669,7 @@ export class TSDB_TimeOffServiceProxy {
      * @return Success
      */
     TSDB_TIME_OFF_ToExcel(body: TSDB_TIME_OFF_ENTITY | undefined): Observable<FileDto> {
-        let url_ = this.baseUrl + "/api/TimeEmployee/TimeEmployeeToExcel";
+        let url_ = this.baseUrl + "/api/TimeOff/TimeOffToExcel";
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = JSON.stringify(body);
@@ -57725,7 +57725,7 @@ export class TSDB_TimeOffServiceProxy {
      * @return Success
      */
     TSDB_TIME_OFF_Ins(body: TSDB_TIME_OFF_ENTITY | undefined): Observable<{ [key: string]: any; }> {
-        let url_ = this.baseUrl + "/api/TimeEmployee/CreateTimeEmployee";
+        let url_ = this.baseUrl + "/api/TimeOff/CreateTimeOff";
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = JSON.stringify(body);
@@ -57787,7 +57787,7 @@ export class TSDB_TimeOffServiceProxy {
      * @return Success
      */
     TSDB_TIME_OFF_Upd(body: TSDB_TIME_OFF_ENTITY | undefined): Observable<{ [key: string]: any; }> {
-        let url_ = this.baseUrl + "/api/TimeEmployee/UpdateTimeEmployee";
+        let url_ = this.baseUrl + "/api/TimeOff/UpdateTimeOff";
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = JSON.stringify(body);
@@ -57849,7 +57849,7 @@ export class TSDB_TimeOffServiceProxy {
      * @return Success
      */
     TSDB_TIME_OFF_ById(id: string | undefined): Observable<TSDB_TIME_OFF_ENTITY> {
-        let url_ = this.baseUrl + "/api/TimeEmployee/GetTimeEmployeeById?";
+        let url_ = this.baseUrl + "/api/TimeOff/GetTimeOffById?";
         if (id === null)
             throw new Error("The parameter 'id' cannot be null.");
         else if (id !== undefined)
@@ -57905,7 +57905,7 @@ export class TSDB_TimeOffServiceProxy {
      * @return Success
      */
     TSDB_TIME_OFF_Del(id: string | undefined): Observable<CommonResult> {
-        let url_ = this.baseUrl + "/api/TimeEmployee/DeleteTimeEmployeeById?";
+        let url_ = this.baseUrl + "/api/TimeOff/DeleteTimeOffById?";
         if (id === null)
             throw new Error("The parameter 'id' cannot be null.");
         else if (id !== undefined)
@@ -57962,7 +57962,7 @@ export class TSDB_TimeOffServiceProxy {
      * @return Success
      */
     TSDB_TIME_OFF_App(id: string | undefined): Observable<CommonResult> {
-        let url_ = this.baseUrl + "/api/TimeEmployee/ApproveTimeEmployee?";
+        let url_ = this.baseUrl + "/api/TimeOff/ApproveTimeOff?";
         if (id === null)
             throw new Error("The parameter 'id' cannot be null.");
         else if (id !== undefined)
@@ -58023,7 +58023,7 @@ export class TSDB_TimeOffServiceProxy {
      * @return Success
      */
     TSDB_TIME_OFF_GetAllChild(parentId: string | undefined): Observable<TSDB_TIME_OFF_ENTITY[]> {
-        let url_ = this.baseUrl + "/api/TimeEmployee/TimeEmployeeGetAllChild?";
+        let url_ = this.baseUrl + "/api/TimeOff/TimeOffGetAllChild?";
         if (parentId === null)
             throw new Error("The parameter 'parentId' cannot be null.");
         else if (parentId !== undefined)

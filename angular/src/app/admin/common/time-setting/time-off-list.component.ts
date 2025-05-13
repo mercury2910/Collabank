@@ -86,9 +86,7 @@ export class TimeOffListComponent extends ListComponentBase<TSDB_TIME_OFF_ENTITY
         this.appToolbar.setEnableForListPage();
         this.initCombobox();
 
-        // setTimeout(()=>{this.filterInputSearch=this.filterInput,this.search()}, 1000);
-        setTimeout(()=>{this.filterInputSearch=this.filterInput,this.fakeData()}, 1000);
-
+        setTimeout(()=>{this.filterInputSearch=this.filterInput,this.search()}, 1000);
     }
 
     ngAfterViewInit(): void {
@@ -117,32 +115,6 @@ export class TimeOffListComponent extends ListComponentBase<TSDB_TIME_OFF_ENTITY
         });
     }
 
-    data: TSDB_TIME_OFF_ENTITY = new TSDB_TIME_OFF_ENTITY();
-    
-
-    fakeData(): void {
-        console.log("fake data");
-        this.data.id = "1";
-        this.data.timeOffCode = "T-001";
-        this.data.employeeName = "Nguyễn Văn A";
-        this.data.employeeCode = "NV001";
-        this.data.employeeId = 1;
-        this.data.startTime = moment("2025-05-01T08:00:00");
-        this.data.endTime = moment("2025-05-02T17:00:00");
-        this.data.reason = "Nghỉ phép";
-        this.data.recordStatus = "1";
-        this.data.authStatus = AuthStatusConsts.Approve;
-        this.data.proofs = "https://res.cloudinary.com/collateral/image/upload/f_auto,q_auto/fn73flvnwiyenbn8fhcs"
-        this.filterInputSearch.totalCount = 1;
-        this.filterInputSearch.skipCount = 0;
-        this.filterInputSearch.maxResultCount = 100;
-        this.dataTable.records = [this.data];
-        this.dataTable.totalRecordsCount = 1;
-        this.dataTable.records.forEach(() => this.currentIndexArray.push(0));
-        this.appToolbar.setEnableForListPage();
-        this.updateView();
-    }
-
     search(): void {
         this.showTableLoading();
         console.log("test time employee");
@@ -154,7 +126,7 @@ export class TimeOffListComponent extends ListComponentBase<TSDB_TIME_OFF_ENTITY
                 this.dataTable.records = result.items;
                 this.dataTable.totalRecordsCount = result.totalCount;
                 this.filterInputSearch.totalCount = result.totalCount;
-
+                console.log("this.dataTable.records", this.dataTable.records);
                 this.dataTable.records.forEach(() => this.currentIndexArray.push(0));
                 this.appToolbar.setEnableForListPage();
                 this.updateView();

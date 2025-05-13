@@ -74,5 +74,10 @@ namespace Collateral.gAMSPro.Cache
         public static string GetPredictedRequestsKey(string filter) => $"{CacheKeysConst.REQUEST}_{CacheKeysConst.PREDICTION}_{filter}";
         public static string GetSuggestLocationsKey(string filter) => $"{CacheKeysConst.LOCATION}_{CacheKeysConst.SUGGESTION}_{filter}";
         public static string GetSuggestEmployeesKey(string filter) => $"{CacheKeysConst.EMPLOYEE}_{CacheKeysConst.SUGGESTION}_{filter}";
+
+        // Time Off
+        public static string GetTimeOffListFilterKey(string filter) => $"{CacheKeysConst.TIME_OFF}_{CacheKeysConst.LIST}_{filter}";
+        public static string GetTimeOffByIdKey(int id) => $"{CacheKeysConst.TIME_OFF}_{id}";
+        // public static string GetTimeOffByEmployeeIdKey(int employeeId) => $"{CacheKeysConst.TIME_OFF}_{CacheKeysConst.BY}_{CacheKeysConst.EMPLOYEE}_{employeeId}";
     }
 }

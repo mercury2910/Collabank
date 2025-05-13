@@ -88,6 +88,11 @@ namespace Collateral.gAMSPro
 
             // Process Request
             configuration.CreateMap<ProcessRequests.Dto.ProcessRequestFilterDto, ProcessRequests.Dto.GetProcessRequestListFilterDto>();
+
+            // Time Off
+            configuration.CreateMap<TSDB_TIME_OFF, TimeOffs.Dto.TimeOffEntity>();
+            configuration.CreateMap<TimeOffs.Dto.CreateTimeOffDto, TSDB_TIME_OFF>(); 
+            configuration.CreateMap<TimeOffs.Dto.UpdateTimeOffDto, TSDB_TIME_OFF>();
         }
     }
 }
