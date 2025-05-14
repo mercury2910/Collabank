@@ -196,6 +196,8 @@ export class TimeOffEditComponent extends DefaultComponentBase implements OnInit
                         this.inputModel = new TSDB_TIME_OFF_ENTITY();
                         this.inputModel.recordStatus = RecordStatusConsts.Active;
                         this.isShowError = false;
+                        this.startTimeString = null;
+                        this.endTimeString = null;
                         this.updateView();
                     },
                     error => {

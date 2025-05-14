@@ -491,4 +491,8 @@ export class RequestViewComponent extends ListComponentBase<TSDB_REQUEST_HISTORY
             this.updateView();
         }
     }
+
+    openImageModal(image: string) {
+        window.open(image, '_blank');
+    }
 }

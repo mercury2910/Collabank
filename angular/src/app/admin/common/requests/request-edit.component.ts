@@ -1312,6 +1312,7 @@ export class RequestEditComponent extends ListComponentBase<TSDB_REQUEST_HISTORY
     }
 
     openImageModal(image: string) {
+        window.open(image, '_blank');
     }
 
     onSelectExecuteUnit(unit: TSDB_UNIT_ENTITY[]) {

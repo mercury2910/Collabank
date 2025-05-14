@@ -211,7 +211,7 @@ export class TimeOffListComponent extends ListComponentBase<TSDB_TIME_OFF_ENTITY
     }
 
     openImageModal(image: string) {
-    
+        window.open(image, '_blank');
     }
 
     prev(index: number): void {
