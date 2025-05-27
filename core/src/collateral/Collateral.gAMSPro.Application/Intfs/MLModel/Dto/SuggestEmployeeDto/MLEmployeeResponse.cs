@@ -3,6 +3,6 @@
     public class MLEmployeeResponse
     {
         public int EmployeeId { get; set; }
-        public int Score { get; set; }
+        public double Score { get; set; }
     }
 }

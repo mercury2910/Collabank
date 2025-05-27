@@ -621,19 +621,7 @@
                                                                 }}</span
                                                             >
                                                         </th>
-                                                        <!-- Người thực hiện -->
-                                                        <th class="form-group">
-                                                            <span
-                                                                style="
-                                                                    width: 250px;
-                                                                "
-                                                                >{{
-                                                                    l(
-                                                                        "ExecUser"
-                                                                    )
-                                                                }}</span
-                                                            >
-                                                        </th>
+                                                        
 
                                                         <!-- Địa điểm -->
                                                         <th class="form-group">
@@ -644,6 +632,20 @@
                                                                 >{{
                                                                     l(
                                                                         "Location"
+                                                                    )
+                                                                }}</span
+                                                            >
+                                                        </th>
+
+                                                        <!-- Người thực hiện -->
+                                                        <th class="form-group">
+                                                            <span
+                                                                style="
+                                                                    width: 250px;
+                                                                "
+                                                                >{{
+                                                                    l(
+                                                                        "ExecUser"
                                                                     )
                                                                 }}</span
                                                             >
@@ -823,6 +825,69 @@
                                                             >
                                                             </unit-modal>
                                                         </td>
+                                                        
+                                                        <!-- Địa điểm -->
+                                                        <td>
+                                                            <span
+                                                                class="mo-header"
+                                                            ></span>
+                                                            <div
+                                                                class="input-group"
+                                                                style="
+                                                                    height: 70%;
+                                                                    padding-top: 0px;
+                                                                "
+                                                            >
+                                                                <input
+                                                                    [readOnly]="
+                                                                        true
+                                                                    "
+                                                                    class="form-control"
+                                                                    required
+                                                                    name="process[{{
+                                                                        number
+                                                                    }}]locationName"
+                                                                    #locationName="ngModel"
+                                                                    [(ngModel)]="
+                                                                        processes[
+                                                                            number
+                                                                        ]
+                                                                            .locationName
+                                                                    "
+                                                                />
+                                                                <button
+                                                                    type="button"
+                                                                    class="btn btn-primary"
+                                                                    (click)="
+                                                                        locationModal.show()
+                                                                    "
+                                                                    style="
+                                                                        height: 110%;
+                                                                    "
+                                                                >
+                                                                    ...
+                                                                </button>
+                                                            </div>
+                                                            <location-modal
+                                                                #locationModal
+                                                                [multiple]="
+                                                                    true
+                                                                "
+                                                                [process]="
+                                                                    processes[
+                                                                        number
+                                                                    ]
+                                                                "
+                                                                (onSelect)="
+                                                                    onSelectLocation(
+                                                                        $event,
+                                                                        number
+                                                                    )
+                                                                "
+                                                            >
+                                                            </location-modal>
+                                                        </td>
+
                                                         <!-- Người thực hiện -->
                                                         <td>
                                                             <span
@@ -885,67 +950,6 @@
                                                             </employee-suggest-modal>
                                                         </td>
 
-                                                        <!-- Địa điểm -->
-                                                        <td>
-                                                            <span
-                                                                class="mo-header"
-                                                            ></span>
-                                                            <div
-                                                                class="input-group"
-                                                                style="
-                                                                    height: 70%;
-                                                                    padding-top: 0px;
-                                                                "
-                                                            >
-                                                                <input
-                                                                    [readOnly]="
-                                                                        true
-                                                                    "
-                                                                    class="form-control"
-                                                                    required
-                                                                    name="process[{{
-                                                                        number
-                                                                    }}]locationName"
-                                                                    #locationName="ngModel"
-                                                                    [(ngModel)]="
-                                                                        processes[
-                                                                            number
-                                                                        ]
-                                                                            .locationName
-                                                                    "
-                                                                />
-                                                                <button
-                                                                    type="button"
-                                                                    class="btn btn-primary"
-                                                                    (click)="
-                                                                        locationModal.show()
-                                                                    "
-                                                                    style="
-                                                                        height: 110%;
-                                                                    "
-                                                                >
-                                                                    ...
-                                                                </button>
-                                                            </div>
-                                                            <location-modal
-                                                                #locationModal
-                                                                [multiple]="
-                                                                    true
-                                                                "
-                                                                [process]="
-                                                                    processes[
-                                                                        number
-                                                                    ]
-                                                                "
-                                                                (onSelect)="
-                                                                    onSelectLocation(
-                                                                        $event,
-                                                                        number
-                                                                    )
-                                                                "
-                                                            >
-                                                            </location-modal>
-                                                        </td>
                                                         <!-- Địa chỉ -->
                                                         <td class="center">
                                                             <span
@@ -1052,7 +1056,7 @@
 <input
     type="file"
     name="first"
-    accept=".zip,.rar"
+    accept=".zip,.rar,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.pdf,.jpg,.jpeg,.png,.gif"
     (change)="uploadFile($event)"
     hidden
     #fileControl

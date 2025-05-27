@@ -42,7 +42,7 @@ export class RequestAddComponent extends DefaultComponentBase implements OnInit,
     ) {
         super(injector);
         this.injector = injector;
-        this.linkServer = baseUrl + this.linkServer;
+        this.linkUpload = baseUrl + this.linkUpload;
         this.linkDownload = baseUrl + this.linkDownload;
         this.editPageState = this.getRouteData('editPageState');
         this.inputModel.id = this.getRouteParam('id');
@@ -64,7 +64,7 @@ export class RequestAddComponent extends DefaultComponentBase implements OnInit,
     filterInput: TSDB_REQUEST_ENTITY;
     isApproveFunct: boolean;
     currentTime = new Date().toISOString().slice(0, 16);
-    linkServer: string = '/api/File/UploadFiles';
+    linkUpload: string = '/api/File/UploadFiles';
     linkDownload: string = '/api/File/GetFiles';
 
     get disableInput(): boolean {
@@ -226,42 +226,39 @@ export class RequestAddComponent extends DefaultComponentBase implements OnInit,
 
                 if (this.file) {
                     this.httpClient = this.injector.get(HttpClient);
-                    let scope = this;
-                    let tokenAuth = scope.getCookie('Abp.AuthToken');
+                    // let scope = this;
+                    // let tokenAuth = scope.getCookie('Abp.AuthToken');
 
-                    let headers = { 'Authorization': 'Bearer ' + tokenAuth, 'Accept': 'application/json, text/plain, */*', 'Access-Encoding': 'gzip, deflate', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Origin, Content-Type, X-Auth-Token' };
+                    // let headers = { 'Authorization': 'Bearer ' + tokenAuth, 'Accept': 'application/json, text/plain, */*', 'Access-Encoding': 'gzip, deflate', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Origin, Content-Type, X-Auth-Token' };
 
-                    const endpoint = scope.linkServer;
+                    // const endpoint = scope.linkUpload;
 
-                    let fData = new FormData();
-                    fData.append("action", 'upload');
-                    fData.append("method", 'ajax');
-                    let files: File[] = [];
-                    files.push(this.file);
-                    for (var inn = 0; inn < files.length; inn++) {
-                        fData.append("files", files[inn]);
-                    }
+                    // let fData = new FormData();
+                    // fData.append("action", 'upload');
+                    // fData.append("method", 'ajax');
+                    // let files: File[] = [];
+                    // files.push(this.file);
+                    // for (var inn = 0; inn < files.length; inn++) {
+                    //     fData.append("files", files[inn]);
+                    // }
 
-                    let h = new HttpHeaders();
+                    // let h = new HttpHeaders();
 
-                    Object.keys(headers).forEach(k => {
-                        h.append(k, headers[k]);
-                    })
+                    // Object.keys(headers).forEach(k => {
+                    //     h.append(k, headers[k]);
+                    // })
+
+                    const formData: FormData = new FormData();
+                    formData.append('files', this.file, this.file.name);
 
                     try {
-                        let req = new HttpRequest('POST', endpoint, fData, { headers: h, reportProgress: true, });
+                        const req = await this.httpClient.post(this.linkUpload, formData, { reportProgress: true }).toPromise();
 
-                        await this.httpClient.request(req).subscribe(event => {
-                            if (event instanceof HttpResponse) {
-                                var result = { Result: event.body["result"].result, Message: event.body["result"].message };
-                                if (result.Result == '-1') {
-                                    this.showErrorMessage(this.l('ImportFileError'));
-                                    return;
-                                }
-                                this.publicIds = event.body["result"];
-                                if (this.publicIds && this.publicIds.length > 0)
-                                    this.inputModel.attachedFileId = this.publicIds[0];
-
+                        if (req && req['result'] && req['result'].length > 0) {
+                            this.publicIds = req['result'];
+                            if (this.publicIds && this.publicIds.length > 0) {
+                                this.inputModel.attachedFileId = this.publicIds[0];
+                            
                                 this.requestService.TSDB_REQUEST_Ins(this.inputModel).pipe(timeout(5000), finalize(() => { this.saving = false; }))
                                     .subscribe((response) => {
                                         if (!response['id']) {
@@ -305,9 +302,12 @@ export class RequestAddComponent extends DefaultComponentBase implements OnInit,
                                         error => {
                                             this.showErrorMessage(error.message);
                                         });
+                            } else {
+                                this.showErrorMessage(this.l('ImportFileError'));
                             }
-                        })
+                        }
                     } catch (err) {
+                        this.showErrorMessage(this.l('ImportFileError'));
                     }
                 }
                 else {
@@ -736,7 +736,7 @@ export class RequestAddComponent extends DefaultComponentBase implements OnInit,
         if (!evt.target.value) {
             return;
         }
-        const allowedExtensions = ['.zip', '.raz'];
+        const allowedExtensions = ['.zip', '.raz', '.doc', '.docx', '.xls', '.xlsx', '.pdf', '.ppt', '.pptx', '.jpg', '.jpeg', '.png', '.gif'];
         let fileExtension = evt.target.files[0].name.split('.').pop().toLowerCase();
         if (!allowedExtensions.includes('.' + fileExtension)) {
             this.inputModel.attachedFileId = '';
@@ -769,7 +769,7 @@ export class RequestAddComponent extends DefaultComponentBase implements OnInit,
 
         let headers = { 'Authorization': 'Bearer ' + tokenAuth, 'Accept': 'application/json, text/plain, */*', 'Access-Encoding': 'gzip, deflate', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Origin, Content-Type, X-Auth-Token' };
 
-        const endpoint = scope.linkServer;
+        const endpoint = scope.linkUpload;
 
         let fData = new FormData();
         fData.append("action", 'upload');
@@ -810,30 +810,40 @@ export class RequestAddComponent extends DefaultComponentBase implements OnInit,
         }
     }
 
-    downloadFile() {
+    async downloadFile() {
         if (this.publicIds && this.publicIds.length > 0) {
-            let url = this.linkDownload;
-            for (let i = 0; i < this.publicIds.length; i++) {
-                url += (i === 0 ? '?' : '&') + 'publicIds=' + this.publicIds[i];
-            }
-
-            let tokenAuth = this.getCookie('Abp.AuthToken');
-            let headers = { 'Authorization': 'Bearer ' + tokenAuth, 'Accept': 'application/json, text/plain, */*', 'Access-Encoding': 'gzip, deflate', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Origin, Content-Type, X-Auth-Token' };
-
-            let h = new HttpHeaders();
-            Object.keys(headers).forEach(k => {
-                h.append(k, headers[k]);
-            })
-
             this.httpClient = this.injector.get(HttpClient);
-            let reqDownload = new HttpRequest('GET', url, { headers: h, reportProgress: true, });
-            if (reqDownload) {
-                this.httpClient.request(reqDownload).subscribe(event => {
-                    if (event instanceof HttpResponse) {
-                        this.fileDownloadService.downloadFiles(event.body["result"]);
-                    }
-                });
+            
+            const responseGet: any = await this.httpClient.get(`${this.linkDownload}?publicIds=${this.publicIds[0]}`).toPromise();
+
+            if (responseGet && responseGet.result) {
+                window.open(responseGet.result, '_blank');
+            } else {
+                this.showErrorMessage(this.l('ImportFileError'));
             }
+
+            // let url = this.linkDownload;
+            // for (let i = 0; i < this.publicIds.length; i++) {
+            //     url += (i === 0 ? '?' : '&') + 'publicIds=' + this.publicIds[i];
+            // }
+
+            // let tokenAuth = this.getCookie('Abp.AuthToken');
+            // let headers = { 'Authorization': 'Bearer ' + tokenAuth, 'Accept': 'application/json, text/plain, */*', 'Access-Encoding': 'gzip, deflate', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Origin, Content-Type, X-Auth-Token' };
+
+            // let h = new HttpHeaders();
+            // Object.keys(headers).forEach(k => {
+            //     h.append(k, headers[k]);
+            // })
+
+            // this.httpClient = this.injector.get(HttpClient);
+            // let reqDownload = new HttpRequest('GET', url, { headers: h, reportProgress: true, });
+            // if (reqDownload) {
+            //     this.httpClient.request(reqDownload).subscribe(event => {
+            //         if (event instanceof HttpResponse) {
+            //             this.fileDownloadService.downloadFiles(event.body["result"]);
+            //         }
+            //     });
+            // }
         }
     }
 

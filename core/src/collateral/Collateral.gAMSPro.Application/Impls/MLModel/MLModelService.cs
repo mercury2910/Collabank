@@ -139,11 +139,14 @@ namespace Collateral.gAMSPro.MLModel
                 var input = locationRequests.Select(locationRequest => new MLLocationRequest
                 {
                     LocationId = locationRequest.LocationId,
+                    RequestExec = locationRequest.RequestExec,
                     CompletedRequest = locationRequest.CompletedRequest,
                     CompletedReqType = locationRequest.CompletedReqType,
                     Distance = UtilsFunctions.CalculateDistance(locationRequest.LocationCordinates, locationRequest.UnitCordinates),
                     AvgTime = locationRequest.AvgTime
                 }).ToList();
+
+                var maxRequestExec = input.Max(locationRequest => locationRequest.RequestExec);
 
                 var locations = await _locationService.GetAllLocation();
                 var responses = await GetSuggestionLocation(input);
@@ -153,6 +156,15 @@ namespace Collateral.gAMSPro.MLModel
                           entity => entity.Id,
                           response => response.LocationId,
                           (entity, response) => new { LocationEntity = entity, response.Score })
+                    .Join(input,
+                            combined => combined.LocationEntity.Id,
+                            inputItem => inputItem.LocationId,
+                            (combined, inputItem) => new
+                            {
+                                combined.LocationEntity,
+                                Score = combined.Score + (maxRequestExec - inputItem.RequestExec) * 0.01,
+                            }
+                    )
                     .OrderByDescending(x => x.Score)
                     .FirstOrDefault();
 
@@ -194,6 +206,9 @@ namespace Collateral.gAMSPro.MLModel
                     AvgTime = employeeRequest.AvgTime
                 }).ToList();
 
+                // Tính max RequestExec
+                var maxRequestExec = input.Max(employeeRequest => employeeRequest.RequestExec);
+
                 var employees = await _employeeService.GetAllEmployee();
                 var responses = await GetSuggestionEmployee(input);
 
@@ -202,6 +217,15 @@ namespace Collateral.gAMSPro.MLModel
                           entity => entity.Id,
                           response => response.EmployeeId,
                           (entity, response) => new { EmployeeEntity = entity, response.Score })
+                    .Join(input,
+                            combined => combined.EmployeeEntity.Id,
+                            inputItem => inputItem.EmployeeId,
+                            (combined, inputItem) => new
+                            {
+                                combined.EmployeeEntity,
+                                Score = combined.Score + (maxRequestExec - inputItem.RequestExec) * 0.3,
+                            }
+                    )
                     .OrderByDescending(x => x.Score)
                     .FirstOrDefault();
 

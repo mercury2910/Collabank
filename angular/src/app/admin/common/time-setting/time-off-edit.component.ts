@@ -33,7 +33,7 @@ export class TimeOffEditComponent extends DefaultComponentBase implements OnInit
     ) {
         super(injector);
         this.injector = injector;
-        this.linkServer = baseUrl + this.linkServer;
+        this.linkUpload = baseUrl + this.linkUpload;
         this.linkDownload = baseUrl + this.linkDownload;
         this.editPageState = this.getRouteData('editPageState');
         this.inputModel.id = this.getRouteParam('id');
@@ -52,8 +52,8 @@ export class TimeOffEditComponent extends DefaultComponentBase implements OnInit
     filterInput: TSDB_TIME_OFF_ENTITY;
     employeeItems: TSDB_EMPLOYEE_ENTITY[];
     isApproveFunct: boolean;
-    linkServer: string = '/api/File/UploadFiles';
-    linkDownload: string = '/api/File/GetFiles';
+    linkUpload: string = '/api/File/UploadImages';
+    linkDownload: string = '/api/File/GetImages';
     startTimeString: any;
     endTimeString: any;
 
@@ -154,7 +154,7 @@ export class TimeOffEditComponent extends DefaultComponentBase implements OnInit
         this.updateView();
     }
 
-    saveInput() {
+    async saveInput() {
         if (this.isApproveFunct == undefined) {
             this.showErrorMessage(this.l('PageLoadUndone'));
             return;
@@ -169,6 +169,38 @@ export class TimeOffEditComponent extends DefaultComponentBase implements OnInit
         if (this.editPageState != EditPageState.viewDetail) {
             this.saving = true;
             this.inputModel.makerId = this.appSession.user.userName;
+            if (this.file) {
+                this.httpClient = this.injector.get(HttpClient);
+                
+                // Tạo FormData để gửi file
+                const formData: FormData = new FormData();
+                formData.append('files', this.file, this.file.name);
+
+                try {
+                    const response: any = await this.httpClient.post(this.linkUpload, formData, { reportProgress: true }).toPromise();
+                    // Kiểm tra nếu response có chứa result
+                    if (response && response.result) {
+
+                        try {
+                            const responseGet: any = await this.httpClient.get(`${this.linkDownload}?publicIds=${response.result[0]}`).toPromise();
+                            
+                            if (responseGet && responseGet.result) {
+                                console.log('Link file:', responseGet.result[0]);
+                                this.inputModel.proofs = responseGet.result[0]; // Gán tên file vào proofs
+                            } else {
+                                console.error('Không tìm thấy link file.');
+                            }
+                        } catch (error) {
+                            console.error('Lỗi khi lấy link file:', error);
+                        }
+                        console.log('Upload successful');
+                    }
+                } catch (error) {
+                    console.error('Upload failed:', error); // Xử lý lỗi nếu có
+                }
+
+                console.log("test upload");
+            }
             if (!this.inputModel.id) {
                 this.timeOffService.TSDB_TIME_OFF_Ins(this.inputModel).pipe(timeout(5000), finalize(() => { this.saving = false; }))
                     .subscribe((response) => {
@@ -363,7 +395,7 @@ export class TimeOffEditComponent extends DefaultComponentBase implements OnInit
 
         let headers = { 'Authorization': 'Bearer ' + tokenAuth, 'Accept': 'application/json, text/plain, */*', 'Access-Encoding': 'gzip, deflate', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Origin, Content-Type, X-Auth-Token' };
 
-        const endpoint = scope.linkServer;
+        const endpoint = scope.linkUpload;
 
         let fData = new FormData();
         fData.append("action", 'upload');
@@ -406,28 +438,29 @@ export class TimeOffEditComponent extends DefaultComponentBase implements OnInit
 
     publicIds: string[] = [];
     downloadFile() {
-        let url = this.linkDownload;
-        for (let i = 0; i < this.publicIds.length; i++) {
-            url += (i === 0 ? '?' : '&') + 'publicIds=' + this.publicIds[i];
-        }
+        window.open(this.inputModel.proofs, '_blank');
+        // let url = this.linkDownload;
+        // for (let i = 0; i < this.publicIds.length; i++) {
+        //     url += (i === 0 ? '?' : '&') + 'publicIds=' + this.publicIds[i];
+        // }
 
-        let tokenAuth = this.getCookie('Abp.AuthToken');
-        let headers = { 'Authorization': 'Bearer ' + tokenAuth, 'Accept': 'application/json, text/plain, */*', 'Access-Encoding': 'gzip, deflate', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Origin, Content-Type, X-Auth-Token' };
+        // let tokenAuth = this.getCookie('Abp.AuthToken');
+        // let headers = { 'Authorization': 'Bearer ' + tokenAuth, 'Accept': 'application/json, text/plain, */*', 'Access-Encoding': 'gzip, deflate', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Origin, Content-Type, X-Auth-Token' };
 
-        let h = new HttpHeaders();
-        Object.keys(headers).forEach(k => {
-            h.append(k, headers[k]);
-        })
+        // let h = new HttpHeaders();
+        // Object.keys(headers).forEach(k => {
+        //     h.append(k, headers[k]);
+        // })
 
-        this.httpClient = this.injector.get(HttpClient);
-        let reqDownload = new HttpRequest('GET', url, { headers: h, reportProgress: true, });
-        if (reqDownload) {
-            this.httpClient.request(reqDownload).subscribe(event => {
-                if (event instanceof HttpResponse) {
-                    this.fileDownloadService.downloadFiles(event.body["result"]);
-                }
-            });
-        }
+        // this.httpClient = this.injector.get(HttpClient);
+        // let reqDownload = new HttpRequest('GET', url, { headers: h, reportProgress: true, });
+        // if (reqDownload) {
+        //     this.httpClient.request(reqDownload).subscribe(event => {
+        //         if (event instanceof HttpResponse) {
+        //             this.fileDownloadService.downloadFiles(event.body["result"]);
+        //         }
+        //     });
+        // }
     }
     
     onStartTimeChange(event) {

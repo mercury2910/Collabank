@@ -436,35 +436,40 @@ export class RequestViewComponent extends ListComponentBase<TSDB_REQUEST_HISTORY
 
     publicIds: string[] = [];
 
-    downloadFile() {
+    async downloadFile() {
         if (this.publicIds && this.publicIds.length > 0) {
-            console.log("this.publicIds", this.publicIds);
-            let url = this.linkDownload;
-            for (let i = 0; i < this.publicIds.length; i++) {
-                url += (i === 0 ? '?' : '&') + 'publicIds=' + this.publicIds[i];
-            }
-
-            let tokenAuth = this.getCookie('Abp.AuthToken');
-            let headers = { 'Authorization': 'Bearer ' + tokenAuth, 'Accept': 'application/json, text/plain, */*', 'Access-Encoding': 'gzip, deflate', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Origin, Content-Type, X-Auth-Token' };
-
-            let h = new HttpHeaders();
-            Object.keys(headers).forEach(k => {
-                h.append(k, headers[k]);
-            })
-
             this.httpClient = this.injector.get(HttpClient);
-            let reqDownload = new HttpRequest('GET', url, { headers: h, reportProgress: true, });
-            console.log("reqDownload", reqDownload);
-            console.log("this.httpClient", this.httpClient);
-            console.log("this.httpClient.request", this.httpClient.request(reqDownload));
-            if (reqDownload) {
-                this.httpClient.request(reqDownload).subscribe(event => {
-                    if (event instanceof HttpResponse) {
-                        console.log("event", event.body);
-                        this.fileDownloadService.downloadFiles(event.body["result"]);
-                    }
-                });
+            
+            const responseGet: any = await this.httpClient.get(`${this.linkDownload}?publicIds=${this.publicIds[0]}`).toPromise();
+
+            if (responseGet && responseGet.result) {
+                window.open(responseGet.result, '_blank');
+            } else {
+                this.showErrorMessage(this.l('ImportFileError'));
             }
+
+            // let url = this.linkDownload;
+            // for (let i = 0; i < this.publicIds.length; i++) {
+            //     url += (i === 0 ? '?' : '&') + 'publicIds=' + this.publicIds[i];
+            // }
+
+            // let tokenAuth = this.getCookie('Abp.AuthToken');
+            // let headers = { 'Authorization': 'Bearer ' + tokenAuth, 'Accept': 'application/json, text/plain, */*', 'Access-Encoding': 'gzip, deflate', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Origin, Content-Type, X-Auth-Token' };
+
+            // let h = new HttpHeaders();
+            // Object.keys(headers).forEach(k => {
+            //     h.append(k, headers[k]);
+            // })
+
+            // this.httpClient = this.injector.get(HttpClient);
+            // let reqDownload = new HttpRequest('GET', url, { headers: h, reportProgress: true, });
+            // if (reqDownload) {
+            //     this.httpClient.request(reqDownload).subscribe(event => {
+            //         if (event instanceof HttpResponse) {
+            //             this.fileDownloadService.downloadFiles(event.body["result"]);
+            //         }
+            //     });
+            // }
         }
     }
 

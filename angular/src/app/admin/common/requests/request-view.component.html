@@ -426,19 +426,7 @@
                                                                 }}</span
                                                             >
                                                         </th>
-                                                        <!-- Người thực hiện -->
-                                                        <th class="form-group">
-                                                            <span
-                                                                style="
-                                                                    width: 200px;
-                                                                "
-                                                                >{{
-                                                                    l(
-                                                                        "ExecUser"
-                                                                    )
-                                                                }}</span
-                                                            >
-                                                        </th>
+                                                        
 
                                                         <!-- Địa điểm -->
                                                         <th class="form-group">
@@ -449,6 +437,19 @@
                                                                 >{{
                                                                     l(
                                                                         "Location"
+                                                                    )
+                                                                }}</span
+                                                            >
+                                                        </th>
+                                                        <!-- Người thực hiện -->
+                                                        <th class="form-group">
+                                                            <span
+                                                                style="
+                                                                    width: 200px;
+                                                                "
+                                                                >{{
+                                                                    l(
+                                                                        "ExecUser"
                                                                     )
                                                                 }}</span
                                                             >
@@ -617,24 +618,7 @@
                                                                 }}
                                                             </p>
                                                         </td>
-                                                        <!-- Người thực hiện -->
-                                                        <td
-                                                            class="align-items-center justify-content-center"
-                                                        >
-                                                            <span
-                                                                class="mo-header"
-                                                            ></span>
-                                                            <p
-                                                                class="text-center m-0"
-                                                            >
-                                                                {{
-                                                                    processes[
-                                                                        number
-                                                                    ]
-                                                                        .execEmployeeName
-                                                                }}
-                                                            </p>
-                                                        </td>
+                                                        
 
                                                         <!-- Địa điểm -->
                                                         <td
@@ -651,6 +635,24 @@
                                                                         number
                                                                     ]
                                                                         .locationName
+                                                                }}
+                                                            </p>
+                                                        </td>
+                                                        <!-- Người thực hiện -->
+                                                        <td
+                                                            class="align-items-center justify-content-center"
+                                                        >
+                                                            <span
+                                                                class="mo-header"
+                                                            ></span>
+                                                            <p
+                                                                class="text-center m-0"
+                                                            >
+                                                                {{
+                                                                    processes[
+                                                                        number
+                                                                    ]
+                                                                        .execEmployeeName
                                                                 }}
                                                             </p>
                                                         </td>
@@ -887,15 +889,7 @@
                                             l("RequestType")
                                         }}</span>
                                     </th>
-                                    <!-- Người thực hiện -->
-                                    <th
-                                        style="width: 20%"
-                                        sortField="execEmployeeName"
-                                    >
-                                        <span style="width: 250px">{{
-                                            l("ExecUser")
-                                        }}</span>
-                                    </th>
+
                                     <!-- Địa điểm -->
                                     <th
                                         style="width: 20%"
@@ -903,6 +897,15 @@
                                     >
                                         <span style="width: 300px">{{
                                             l("Location")
+                                        }}</span>
+                                    </th>
+                                    <!-- Người thực hiện -->
+                                    <th
+                                        style="width: 20%"
+                                        sortField="execEmployeeName"
+                                    >
+                                        <span style="width: 250px">{{
+                                            l("ExecUser")
                                         }}</span>
                                     </th>
                                     <!-- Địa chỉ -->
@@ -1048,15 +1051,7 @@
                                             {{ record.reqTypeName }}
                                         </p>
                                     </td>
-                                    <!-- Người thực hiện -->
-                                    <td
-                                        class="align-items-center justify-content-center"
-                                    >
-                                        <span class="mo-header"></span>
-                                        <p class="text-center m-0">
-                                            {{ record.execEmployeeName }}
-                                        </p>
-                                    </td>
+                                    
                                     <!-- Địa điểm -->
                                     <td
                                         class="align-items-center justify-content-center"
@@ -1064,6 +1059,15 @@
                                         <span class="mo-header"></span>
                                         <p class="text-center m-0">
                                             {{ record.locationName }}
+                                        </p>
+                                    </td>
+                                    <!-- Người thực hiện -->
+                                    <td
+                                        class="align-items-center justify-content-center"
+                                    >
+                                        <span class="mo-header"></span>
+                                        <p class="text-center m-0">
+                                            {{ record.execEmployeeName }}
                                         </p>
                                     </td>
                                     <!-- Địa chỉ -->
